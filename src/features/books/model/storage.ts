@@ -1,5 +1,4 @@
-import type { Book, Filters } from '../../../shared/model/books';
-import { defaultFilters, isGenre, isSortOrder } from '../../../shared/model/filters';
+import type { Book } from '../../../shared/model/books';
 import { isRecord } from '../../../shared/lib/isRecord';
 import { isWorkId } from '../../../api/books';
 import { legacyBooks } from './legacy-books';
@@ -7,7 +6,6 @@ import { legacyBooks } from './legacy-books';
 export const STORAGE_KEY = 'booknest:api:v1';
 
 export interface SavedState {
-  filters: Filters;
   wishlist: Book[];
   storageError: string;
 }
@@ -25,17 +23,11 @@ function snapshot(value: unknown): Book | null {
 }
 
 export function readSaved(): SavedState {
-  const result: SavedState = { filters: defaultFilters(), wishlist: [], storageError: '' };
+  const result: SavedState = { wishlist: [], storageError: '' };
   try {
     const current = localStorage.getItem(STORAGE_KEY);
     const saved: unknown = JSON.parse(current ?? localStorage.getItem('booknest:catalog:v1') ?? 'null');
     if (!isRecord(saved)) return result;
-    if (isRecord(saved.filters)) {
-      if (typeof saved.filters.query === 'string') result.filters.query = saved.filters.query.slice(0, 100);
-      if (isGenre(saved.filters.genre)) result.filters.genre = saved.filters.genre;
-      if (isSortOrder(saved.filters.sort)) result.filters.sort = saved.filters.sort;
-      if (typeof saved.filters.available === 'boolean') result.filters.available = saved.filters.available;
-    }
     if (Array.isArray(saved.wishlist)) {
       const candidates: unknown[] = current !== null ? saved.wishlist
         : saved.wishlist.map((id: unknown) => legacyBooks.find(book => book.id === `local-${String(id)}`));
@@ -50,7 +42,7 @@ export function readSaved(): SavedState {
 
 export function saveCurrent(saved: SavedState): string {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ filters: saved.filters, wishlist: saved.wishlist.map(snapshot) }));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ wishlist: saved.wishlist.map(snapshot) }));
     return '';
   } catch {
     return 'Сохранение недоступно. Список действует до перезагрузки страницы.';

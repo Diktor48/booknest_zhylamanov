@@ -1,16 +1,23 @@
-import type { Book, Filters } from '../../shared/model/books';
+import { useMemo } from 'react';
+import { useSearchParams } from 'react-router';
+import type { Book } from '../../shared/model/books';
+import { catalogParams, readCatalogParams } from '../../features/books/model/catalog-params';
 import { FiltersPanel } from '../../features/books/ui/FiltersPanel';
 import { SearchResults } from '../../features/books/ui/SearchResults';
 
 interface CatalogPageProps {
-  filters: Filters; page: number; wishlist: Book[];
-  onFiltersChange: (filters: Filters) => void; onPageChange: (page: number) => void; onToggle: (book: Book) => void;
+  wishlist: Book[];
+  onToggle: (book: Book) => void;
 }
 
-export function CatalogPage({ filters, page, wishlist, onFiltersChange, onPageChange, onToggle }: CatalogPageProps) {
+export function CatalogPage({ wishlist, onToggle }: CatalogPageProps) {
+  const [params, setParams] = useSearchParams();
+  const { filters, page } = useMemo(() => readCatalogParams(params), [params]);
+
   return <main className="site-main catalog-page">
     <h1 className="page-title">Каталог книг</h1>
-    <FiltersPanel filters={filters} onChange={onFiltersChange} />
-    <SearchResults filters={filters} page={page} wishlist={wishlist} onPageChange={onPageChange} onToggle={onToggle} />
+    <FiltersPanel filters={filters} onChange={next => setParams(catalogParams(next))} />
+    <SearchResults filters={filters} page={page} wishlist={wishlist}
+      onPageChange={next => setParams(catalogParams(filters, next))} onToggle={onToggle} />
   </main>;
 }

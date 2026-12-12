@@ -4,6 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { loanSchema, type LoanValues } from '../../../shared/model/loans';
 import { Button } from '../../../shared/ui/Button';
 import type { BookOption } from '../model/book-options';
+import { setLoanError } from '../model/loan-errors';
 import { LoanField } from './LoanField';
 
 interface LoanFormProps {
@@ -21,8 +22,8 @@ export function LoanForm({ mode, initialValues, books, onSave }: LoanFormProps) 
   const submit = handleSubmit(async values => {
     try {
       await onSave(values);
-    } catch {
-      setError('root.server', { message: 'Не удалось сохранить запись. Попробуйте ещё раз.' });
+    } catch (error) {
+      setLoanError(error, setError);
     }
   });
 

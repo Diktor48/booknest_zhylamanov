@@ -1,18 +1,24 @@
-import { ApiError } from './client';
-import type { LoanRecord, LoanValues } from '../shared/model/loans';
+import { ApiError, requestJson } from './client';
+import { loanRecordSchema, type LoanRecord, type LoanValues } from '../shared/model/loans';
 
-const records = new Map<string, LoanRecord>();
+function loanUrl(id?: string): URL {
+  return new URL(id ? `/api/loans/${encodeURIComponent(id)}` : '/api/loans', window.location.origin);
+}
+
+function parseLoan(data: unknown): LoanRecord {
+  const record = loanRecordSchema.safeParse(data);
+  if (!record.success) throw new ApiError('Учебный сервер вернул некорректную запись.', 0, 'format');
+  return record.data;
+}
 
 export async function readLoan(id: string, signal: AbortSignal): Promise<LoanRecord> {
-  signal.throwIfAborted();
-  const record = records.get(id);
-  if (!record) throw new ApiError('Запись о выдаче не найдена.', 404);
-  return record;
+  return parseLoan(await requestJson(loanUrl(id), { signal }));
 }
 
 export async function saveLoan(values: LoanValues, id?: string): Promise<LoanRecord> {
-  if (id && !records.has(id)) throw new ApiError('Запись о выдаче не найдена.', 404);
-  const record = { id: id ?? `loan-${crypto.randomUUID()}`, values };
-  records.set(record.id, record);
-  return record;
+  return parseLoan(await requestJson(loanUrl(id), {
+    method: id ? 'PUT' : 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(values),
+  }));
 }

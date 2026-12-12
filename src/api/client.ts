@@ -1,3 +1,5 @@
+import { isRecord } from '../shared/lib/isRecord';
+
 type ErrorKind = 'http' | 'network' | 'timeout' | 'format';
 
 export const API_BASE_URL = 'https://openlibrary.org';
@@ -5,18 +7,25 @@ export const API_BASE_URL = 'https://openlibrary.org';
 export class ApiError extends Error {
   status: number;
   kind: ErrorKind;
+  detail: unknown;
 
-  constructor(message: string, status = 0, kind: ErrorKind = 'http') {
+  constructor(message: string, status = 0, kind: ErrorKind = 'http', detail?: unknown) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
     this.kind = kind;
+    this.detail = detail;
   }
 }
 
-export async function getJson(path: string, params: Record<string, string | number> = {}, signal?: AbortSignal): Promise<unknown> {
+export function getJson(path: string, params: Record<string, string | number> = {}, signal?: AbortSignal): Promise<unknown> {
   const url = new URL(path, API_BASE_URL);
   url.search = new URLSearchParams(Object.entries(params).map(([key, value]) => [key, String(value)])).toString();
+  return requestJson(url, { signal });
+}
+
+export async function requestJson(url: URL, options: RequestInit = {}): Promise<unknown> {
+  const { signal } = options;
   const controller = new AbortController();
   const cancel = () => controller.abort();
   let timedOut = false;
@@ -24,8 +33,11 @@ export async function getJson(path: string, params: Record<string, string | numb
   signal?.addEventListener('abort', cancel, { once: true });
   const timer = setTimeout(() => { timedOut = true; controller.abort(); }, 20000);
   try {
-    const response = await fetch(url, { signal: controller.signal });
-    if (!response.ok) throw new ApiError(`HTTP ${response.status}`, response.status);
+    const response = await fetch(url, { ...options, signal: controller.signal });
+    if (!response.ok) {
+      const body: unknown = await response.json().catch(() => null);
+      throw new ApiError(`HTTP ${response.status}`, response.status, 'http', isRecord(body) ? body.detail : undefined);
+    }
     const data: unknown = await response.json();
     return data;
   } catch (error) {
@@ -33,7 +45,7 @@ export async function getJson(path: string, params: Record<string, string | numb
     if (timedOut) throw new ApiError('Сервер не ответил за 20 секунд.', 0, 'timeout');
     if (error instanceof ApiError) throw error;
     if (error instanceof SyntaxError) throw new ApiError('Сервер вернул некорректный JSON.', 0, 'format');
-    throw new ApiError('Не удалось подключиться к Open Library.', 0, 'network');
+    throw new ApiError('Не удалось связаться с сервером.', 0, 'network');
   } finally {
     clearTimeout(timer);
     signal?.removeEventListener('abort', cancel);

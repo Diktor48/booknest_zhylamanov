@@ -1,18 +1,22 @@
-import { API_BASE_URL } from '../../api/client';
+import { API_BASE_URL, ApiError } from '../../api/client';
 import { useBookDetails } from '../../features/books/model/useBookDetails';
 import type { Book } from '../../shared/model/books';
 import { Badge } from '../../shared/ui/Badge';
 import { BookCover } from '../../features/books/ui/BookCover';
 import { Button } from '../../shared/ui/Button';
-import { EmptyState } from '../../shared/ui/EmptyState';
 import { ErrorBox } from '../../shared/ui/ErrorBox';
 import { Spinner } from '../../shared/ui/Spinner';
+import { NotFoundPage } from '../not-found/NotFoundPage';
 
 interface BookDetailsProps { wishlist: Book[]; onToggle: (book: Book) => void }
 
 export function BookDetails({ wishlist, onToggle }: BookDetailsProps) {
   const { bookId: id } = useParams();
   const { request, retry } = useBookDetails(id ?? null);
+  if (request.status === 'empty' ||
+    (request.status === 'error' && request.error instanceof ApiError && request.error.status === 404)) {
+    return <NotFoundPage message="Книга не найдена. Проверьте адрес или выберите другое произведение в каталоге." />;
+  }
   const book = request.status === 'success' ? request.data : null;
   const selected = wishlist.some(item => item.id === id);
   return <main className="site-main book-page">
@@ -23,7 +27,6 @@ export function BookDetails({ wishlist, onToggle }: BookDetailsProps) {
     <h1 className="page-title">{book?.title ?? 'Карточка книги'}</h1>
     <section aria-label="Данные книги" aria-busy={request.status === 'loading'} data-status={request.status}>
       {request.status === 'loading' && <Spinner message="Загрузка книги…" />}
-      {request.status === 'empty' && <EmptyState message="Выберите книгу в каталоге: откройте ссылку с её названием." />}
       {request.status === 'error' && <ErrorBox message={request.message} onRetry={retry} />}
       {book && <article className="book">
         <figure className="book__cover"><BookCover book={book} className="book__cover-img" />

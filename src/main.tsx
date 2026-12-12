@@ -2,7 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router';
 import App from './app/App';
-import { AuthProvider } from './app/providers/AuthProvider';
+import { AuthProvider } from './features/auth/model/AuthProvider';
 import { ThemeProvider } from './app/providers/ThemeProvider';
 import '../styles/tokens.css';
 import '../styles/base.css';

@@ -1,6 +1,10 @@
-export function LoanPage() {
+import { useParams } from 'react-router';
+
+export function LoanPage({ mode = 'create' }: { mode?: 'create' | 'edit' }) {
+  const { bookId } = useParams();
+  const isEdit = mode === 'edit';
   return <main className="site-main loan-page">
-    <h1 className="page-title">Выдача книги</h1>
+    <h1 className="page-title">{isEdit ? 'Редактирование выдачи' : 'Выдача книги'}</h1>
     <p className="page-lead">Заполните форму, чтобы взять книгу из каталога. Поля, отмеченные звёздочкой, обязательны.</p>
 
     <form className="form" action="/api/loans" method="post">
@@ -24,13 +28,14 @@ export function LoanPage() {
         <legend className="form__legend">Параметры выдачи</legend>
         <p className="form__field">
           <label className="form__label" htmlFor="book">Книга *</label>
-          <select className="form__select" id="book" name="book_id" required>
+          <select className="form__select" id="book" name="book_id" defaultValue={bookId ?? ''} required>
             <option value="">Выберите книгу</option>
             <option value="1">Солярис</option>
             <option value="2">Пикник на обочине</option>
             <option value="3">Чистый код</option>
             <option value="5">Евгений Онегин</option>
             <option value="6">SPQR. История Древнего Рима</option>
+            {bookId && <option value={bookId}>{bookId}</option>}
           </select>
         </p>
         <p className="form__field">
@@ -51,7 +56,7 @@ export function LoanPage() {
         <input className="form__check" id="agree" name="agree" type="checkbox" value="1" required />
         <label className="form__label form__label--inline" htmlFor="agree">Обязуюсь вернуть книгу в срок *</label>
       </p>
-        <button className="btn btn--primary" type="submit">Выдать книгу</button>
+        <button className="btn btn--primary" type="submit">{isEdit ? 'Сохранить изменения' : 'Выдать книгу'}</button>
     </form>
   </main>;
 }

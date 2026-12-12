@@ -1,4 +1,5 @@
-import { useAuth } from '../providers/auth-context';
+import { useAuth } from '../../features/auth/model/auth-context';
+import { Button } from '../../shared/ui/Button';
 import { useTheme } from '../providers/theme-context';
 import { isTheme } from '../providers/theme-settings';
 
@@ -6,7 +7,7 @@ interface HeaderProps { wishlistCount: number }
 
 export function Header({ wishlistCount }: HeaderProps) {
   const { theme, setTheme } = useTheme();
-  const user = useAuth();
+  const { user, signOut } = useAuth();
 
   return <header className="site-header">
     <Link className="site-logo" to="/books" aria-label="BookNest, на главную">BookNest</Link>
@@ -16,7 +17,8 @@ export function Header({ wishlistCount }: HeaderProps) {
       <li><NavLink className="site-nav__link" to="/wishlist">Мой список ({wishlistCount})</NavLink></li>
     </ul></nav>
     <div className="site-preferences">
-      {user && <span>{user.name}</span>}
+      {user ? <><span>{user.name}</span><Button onClick={signOut}>Выйти</Button></>
+        : <NavLink className="site-nav__link" to="/login">Войти</NavLink>}
       <label className="site-preferences__theme">
         Тема
         <select className="form__select" value={theme} onChange={event => {

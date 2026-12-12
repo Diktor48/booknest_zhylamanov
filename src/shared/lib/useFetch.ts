@@ -4,7 +4,7 @@ type RequestState<T> =
   | { status: 'loading' }
   | { status: 'success'; data: T }
   | { status: 'empty' }
-  | { status: 'error'; message: string };
+  | { status: 'error'; message: string; error: unknown };
 
 interface FetchOptions<T> {
   enabled?: boolean;
@@ -40,7 +40,7 @@ export function useFetch<T>(
         if (!run.isEmpty?.(data)) next = { status: 'success', data };
       } catch (error) {
         if (controller.signal.aborted) return;
-        next = { status: 'error', message: run.describeError(error) };
+        next = { status: 'error', message: run.describeError(error), error };
       } finally {
         // Только актуальный запрос завершает своё состояние загрузки.
         if (!controller.signal.aborted) setResult({ run, value: next });

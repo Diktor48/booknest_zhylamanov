@@ -6,7 +6,10 @@ import { Layout } from './ui/Layout';
 import { CatalogPage } from '../pages/catalog/CatalogPage';
 import { BookDetails } from '../pages/book/BookDetails';
 import { LoanPage } from '../pages/loan/LoanPage';
-import { Wishlist } from '../features/books/ui/Wishlist';
+import { WishlistPage } from '../pages/wishlist/WishlistPage';
+import { LoginPage } from '../pages/auth/LoginPage';
+import { NotFoundPage } from '../pages/not-found/NotFoundPage';
+import { RequireAuth } from './ui/RequireAuth';
 
 export default function App() {
   const [saved, setSaved] = useState<SavedState>(readSaved);
@@ -42,10 +45,12 @@ export default function App() {
         onFiltersChange={changeFilters} onPageChange={setPage} onToggle={toggleBook} />} />
       <Route path="books/:bookId" element={<BookDetails wishlist={saved.wishlist} onToggle={toggleBook} />} />
       <Route path="books/new" element={<LoanPage />} />
-      <Route path="wishlist" element={<main className="site-main">
-        <h1 className="page-title">Мой список</h1>
-        <Wishlist books={saved.wishlist} onToggle={toggleBook} />
-      </main>} />
+      <Route path="books/:bookId/edit" element={<LoanPage mode="edit" />} />
+      <Route path="login" element={<LoginPage />} />
+      <Route element={<RequireAuth />}>
+        <Route path="wishlist" element={<WishlistPage books={saved.wishlist} onToggle={toggleBook} />} />
+      </Route>
+      <Route path="*" element={<NotFoundPage />} />
     </Route>
   </Routes>;
 }

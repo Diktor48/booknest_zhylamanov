@@ -8,15 +8,16 @@ import { EmptyState } from '../../shared/ui/EmptyState';
 import { ErrorBox } from '../../shared/ui/ErrorBox';
 import { Spinner } from '../../shared/ui/Spinner';
 
-interface BookDetailsProps { id: string | null; wishlist: Book[]; onToggle: (book: Book) => void }
+interface BookDetailsProps { wishlist: Book[]; onToggle: (book: Book) => void }
 
-export function BookDetails({ id, wishlist, onToggle }: BookDetailsProps) {
-  const { request, retry } = useBookDetails(id);
+export function BookDetails({ wishlist, onToggle }: BookDetailsProps) {
+  const { bookId: id } = useParams();
+  const { request, retry } = useBookDetails(id ?? null);
   const book = request.status === 'success' ? request.data : null;
   const selected = wishlist.some(item => item.id === id);
   return <main className="site-main book-page">
     <nav className="breadcrumbs" aria-label="Хлебные крошки"><ol className="breadcrumbs__list">
-      <li className="breadcrumbs__item"><a href="index.html">Каталог</a></li>
+      <li className="breadcrumbs__item"><Link to="/books">Каталог</Link></li>
       <li className="breadcrumbs__item" aria-current="page">{book?.title ?? 'Карточка книги'}</li>
     </ol></nav>
     <h1 className="page-title">{book?.title ?? 'Карточка книги'}</h1>
@@ -47,7 +48,8 @@ export function BookDetails({ id, wishlist, onToggle }: BookDetailsProps) {
           <p className="book__description-text">{book.description}</p>
         </section>
       </article>}
-      {request.status !== 'success' && <p><a href="index.html">Вернуться в каталог</a></p>}
+      {request.status !== 'success' && <p><Link to="/books">Вернуться в каталог</Link></p>}
     </section>
   </main>;
 }
+import { Link, useParams } from 'react-router';

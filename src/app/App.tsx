@@ -1,16 +1,16 @@
 import { useEffect, useState } from 'react';
+import { Navigate, Route, Routes } from 'react-router';
 import { readSaved, saveCurrent, STORAGE_KEY, type SavedState } from '../features/books/model/storage';
 import type { Book, Filters } from '../shared/model/books';
-import { Header } from './ui/Header';
-import { Footer } from './ui/Footer';
+import { Layout } from './ui/Layout';
 import { CatalogPage } from '../pages/catalog/CatalogPage';
 import { BookDetails } from '../pages/book/BookDetails';
+import { LoanPage } from '../pages/loan/LoanPage';
+import { Wishlist } from '../features/books/ui/Wishlist';
 
 export default function App() {
   const [saved, setSaved] = useState<SavedState>(readSaved);
   const [page, setPage] = useState(1);
-  const details = window.location.pathname.endsWith('/book.html');
-  const id = new URLSearchParams(window.location.search).get('id');
 
   useEffect(() => {
     function synchronize(event: StorageEvent) {
@@ -35,12 +35,17 @@ export default function App() {
     setSaved({ ...next, storageError: saveCurrent(next) });
   }
 
-  return <div className="page">
-    <Header wishlistCount={saved.wishlist.length} details={details} />
-    {saved.storageError && <p className="storage-notice" role="status">{saved.storageError}</p>}
-    {details ? <BookDetails id={id} wishlist={saved.wishlist} onToggle={toggleBook} />
-      : <CatalogPage filters={saved.filters} page={page} wishlist={saved.wishlist}
-        onFiltersChange={changeFilters} onPageChange={setPage} onToggle={toggleBook} />}
-    <Footer />
-  </div>;
+  return <Routes>
+    <Route element={<Layout wishlistCount={saved.wishlist.length} storageError={saved.storageError} />}>
+      <Route index element={<Navigate to="/books" replace />} />
+      <Route path="books" element={<CatalogPage filters={saved.filters} page={page} wishlist={saved.wishlist}
+        onFiltersChange={changeFilters} onPageChange={setPage} onToggle={toggleBook} />} />
+      <Route path="books/:bookId" element={<BookDetails wishlist={saved.wishlist} onToggle={toggleBook} />} />
+      <Route path="books/new" element={<LoanPage />} />
+      <Route path="wishlist" element={<main className="site-main">
+        <h1 className="page-title">Мой список</h1>
+        <Wishlist books={saved.wishlist} onToggle={toggleBook} />
+      </main>} />
+    </Route>
+  </Routes>;
 }

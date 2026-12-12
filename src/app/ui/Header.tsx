@@ -2,19 +2,18 @@ import { useAuth } from '../providers/auth-context';
 import { useTheme } from '../providers/theme-context';
 import { isTheme } from '../providers/theme-settings';
 
-interface HeaderProps { wishlistCount: number; details: boolean }
+interface HeaderProps { wishlistCount: number }
 
-export function Header({ wishlistCount, details }: HeaderProps) {
+export function Header({ wishlistCount }: HeaderProps) {
   const { theme, setTheme } = useTheme();
   const user = useAuth();
 
   return <header className="site-header">
-    <a className="site-logo" href="index.html" aria-label="BookNest, на главную">BookNest</a>
+    <Link className="site-logo" to="/books" aria-label="BookNest, на главную">BookNest</Link>
     <nav className="site-nav" aria-label="Основная навигация"><ul className="site-nav__list">
-      <li><a className="site-nav__link" href="index.html" aria-current={!details ? 'page' : undefined}>Каталог</a></li>
-      <li><a className="site-nav__link" href="book.html" aria-current={details ? 'page' : undefined}>Карточка книги</a></li>
-      <li><a className="site-nav__link" href="loan.html">Выдача книги</a></li>
-      <li><a className="site-nav__link" href={details ? 'index.html#wishlist' : '#wishlist'}>Мой список ({wishlistCount})</a></li>
+      <li><NavLink className="site-nav__link" to="/books" end>Каталог</NavLink></li>
+      <li><NavLink className="site-nav__link" to="/books/new">Выдача книги</NavLink></li>
+      <li><NavLink className="site-nav__link" to="/wishlist">Мой список ({wishlistCount})</NavLink></li>
     </ul></nav>
     <div className="site-preferences">
       {user && <span>{user.name}</span>}
@@ -31,3 +30,4 @@ export function Header({ wishlistCount, details }: HeaderProps) {
     </div>
   </header>;
 }
+import { Link, NavLink } from 'react-router';

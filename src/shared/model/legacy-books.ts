@@ -1,4 +1,4 @@
-import type { Book, Genre } from '../../../shared/model/books';
+import type { Book, Genre } from './books';
 
 type LegacyRow = [number, string, string, number, Exclude<Genre, 'all'>, number, boolean];
 const rows: LegacyRow[] = [

@@ -1,3 +1,9 @@
+.form__error {
+  color: var(--crit);
+  font-size: var(--fs-sm);
+  overflow-wrap: anywhere;
+}
+
 .site-preferences,
 .site-preferences__theme {
   display: flex;

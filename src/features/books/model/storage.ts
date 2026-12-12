@@ -1,7 +1,7 @@
 import type { Book } from '../../../shared/model/books';
 import { isRecord } from '../../../shared/lib/isRecord';
 import { isWorkId } from '../../../api/books';
-import { legacyBooks } from './legacy-books';
+import { legacyBooks } from '../../../shared/model/legacy-books';
 
 export const STORAGE_KEY = 'booknest:api:v1';
 

@@ -45,6 +45,7 @@ export function BookDetails({ wishlist, onToggle }: BookDetailsProps) {
           </dl>
           <Button className="book-card__wish" aria-pressed={selected} onClick={() => onToggle(book)}>{selected ? 'В моём списке' : 'Хочу прочитать'}</Button>
           <p><a href={`${API_BASE_URL}/works/${book.id}`}>Открыть книгу в Open Library</a></p>
+          <p><Link to={`/books/new?bookId=${book.id}`}>Оформить выдачу</Link></p>
         </section>
         <section className="book__description" aria-labelledby="desc-title">
           <h2 className="section-title" id="desc-title">Описание</h2>

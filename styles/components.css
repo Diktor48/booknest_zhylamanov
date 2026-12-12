@@ -4,25 +4,21 @@
   overflow-wrap: anywhere;
 }
 
-.site-preferences,
-.site-preferences__theme {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--sp-2);
-  font-size: var(--fs-sm);
+.site-preferences__auth .btn,
+.site-preferences__theme .form__select {
+  min-block-size: var(--header-control-height);
+  font-size: inherit;
+  line-height: inherit;
 }
 
-.site-preferences {
-  gap: var(--sp-4);
-  color: var(--muted);
+.site-preferences__auth .btn {
+  padding: var(--sp-1) var(--sp-3);
 }
 
 .site-preferences__theme .form__select {
   width: auto;
   max-width: 100%;
   padding-block: var(--sp-1);
-  font-size: inherit;
 }
 
 .catalog__list,

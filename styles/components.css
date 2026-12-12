@@ -1,3 +1,24 @@
+.site-preferences,
+.site-preferences__theme {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-sm);
+}
+
+.site-preferences {
+  gap: var(--sp-4);
+  color: var(--muted);
+}
+
+.site-preferences__theme .form__select {
+  width: auto;
+  max-width: 100%;
+  padding-block: var(--sp-1);
+  font-size: inherit;
+}
+
 .catalog__list,
 .similar__list,
 .reviews__list {

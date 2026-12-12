@@ -11,7 +11,7 @@ export function isWorkId(value: unknown): value is string {
   return typeof value === 'string' && /^OL\d+W$/.test(value);
 }
 
-export function normalizeBook(value: unknown): Book | null {
+function normalizeBook(value: unknown): Book | null {
   if (!isRecord(value)) return null;
   const id = typeof value.key === 'string' ? value.key.replace('/works/', '') : '';
   if (!isWorkId(id)) return null;

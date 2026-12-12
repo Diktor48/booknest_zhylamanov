@@ -1,7 +1,5 @@
-import { useCallback, useState } from 'react';
-import { getBook, isWorkId } from '../../api/books';
 import { API_BASE_URL } from '../../api/client';
-import { useRequest } from '../../features/books/model/useRequest';
+import { useBookDetails } from '../../features/books/model/useBookDetails';
 import type { Book } from '../../shared/model/books';
 import { Badge } from '../../shared/ui/Badge';
 import { BookCover } from '../../features/books/ui/BookCover';
@@ -13,9 +11,7 @@ import { Spinner } from '../../shared/ui/Spinner';
 interface BookDetailsProps { id: string | null; wishlist: Book[]; onToggle: (book: Book) => void }
 
 export function BookDetails({ id, wishlist, onToggle }: BookDetailsProps) {
-  const [retry, setRetry] = useState(0);
-  const load = useCallback((signal: AbortSignal) => getBook(id ?? '', signal), [id]);
-  const request = useRequest(`${id}:${retry}`, isWorkId(id), load);
+  const { request, retry } = useBookDetails(id);
   const book = request.status === 'success' ? request.data : null;
   const selected = wishlist.some(item => item.id === id);
   return <main className="site-main book-page">
@@ -27,7 +23,7 @@ export function BookDetails({ id, wishlist, onToggle }: BookDetailsProps) {
     <section aria-label="Данные книги" aria-busy={request.status === 'loading'} data-status={request.status}>
       {request.status === 'loading' && <Spinner message="Загрузка книги…" />}
       {request.status === 'empty' && <EmptyState message="Выберите книгу в каталоге: откройте ссылку с её названием." />}
-      {request.status === 'error' && <ErrorBox message={request.message} onRetry={() => setRetry(value => value + 1)} />}
+      {request.status === 'error' && <ErrorBox message={request.message} onRetry={retry} />}
       {book && <article className="book">
         <figure className="book__cover"><BookCover book={book} className="book__cover-img" />
           <figcaption className="book__caption">Обложка из Open Library</figcaption>

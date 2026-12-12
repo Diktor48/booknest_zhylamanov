@@ -1,8 +1,8 @@
-import type { Book } from '../types';
-import { isWorkId } from '../api/books';
-import { Badge } from './Badge';
+import type { Book } from '../../../shared/model/books';
+import { isWorkId } from '../../../api/books';
+import { Badge } from '../../../shared/ui/Badge';
 import { BookCover } from './BookCover';
-import { Button } from './Button';
+import { Button } from '../../../shared/ui/Button';
 
 interface BookCardProps { book: Book; selected: boolean; inWishlist?: boolean; onToggle: (book: Book) => void }
 

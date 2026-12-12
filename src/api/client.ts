@@ -1,4 +1,4 @@
-import type { ErrorKind } from '../types';
+type ErrorKind = 'http' | 'network' | 'timeout' | 'format';
 
 export const API_BASE_URL = 'https://openlibrary.org';
 

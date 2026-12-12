@@ -1,5 +1,5 @@
-import { PAGE_SIZE } from '../api/books';
-import { Button } from './Button';
+import { PAGE_SIZE } from '../../../api/books';
+import { Button } from '../../../shared/ui/Button';
 
 interface PaginationProps { page: number; total: number; onPageChange: (page: number) => void }
 

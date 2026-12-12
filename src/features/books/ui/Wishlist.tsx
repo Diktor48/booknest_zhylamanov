@@ -1,6 +1,6 @@
-import type { Book } from '../types';
+import type { Book } from '../../../shared/model/books';
 import { BookList } from './BookList';
-import { EmptyState } from './EmptyState';
+import { EmptyState } from '../../../shared/ui/EmptyState';
 
 interface WishlistProps { books: Book[]; onToggle: (book: Book) => void }
 

@@ -1,6 +1,6 @@
-import type { Filters } from '../types';
-import { defaultFilters, genres, isGenre, isSortOrder, sortOrders } from '../lib/filters';
-import { Button } from './Button';
+import type { Filters } from '../../../shared/model/books';
+import { defaultFilters, genres, isGenre, isSortOrder, MIN_QUERY_LENGTH, sortOrders } from '../../../shared/model/filters';
+import { Button } from '../../../shared/ui/Button';
 
 interface FiltersPanelProps { filters: Filters; onChange: (filters: Filters) => void }
 
@@ -10,10 +10,10 @@ export function FiltersPanel({ filters, onChange }: FiltersPanelProps) {
     <form className="form filters__form" onSubmit={event => event.preventDefault()}
       onReset={event => { event.preventDefault(); onChange(defaultFilters()); }}>
       <p className="form__field"><label className="form__label" htmlFor="q">Название или автор</label>
-        <input className="form__input" id="q" name="q" type="search" maxLength={100} minLength={2}
+        <input className="form__input" id="q" name="q" type="search" maxLength={100} minLength={MIN_QUERY_LENGTH}
           value={filters.query} placeholder="Например, Solaris или Tolkien" aria-describedby="search-hint"
           onChange={event => onChange({ ...filters, query: event.target.value })} />
-        <small id="search-hint">Введите минимум 2 символа. Поиск по Open Library.</small>
+        <small id="search-hint">Введите минимум {MIN_QUERY_LENGTH} символа. Поиск по Open Library.</small>
       </p>
       <p className="form__field"><label className="form__label" htmlFor="genre">Жанр</label>
         <select className="form__select" id="genre" name="genre" value={filters.genre} onChange={event => {

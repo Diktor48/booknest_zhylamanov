@@ -1,4 +1,4 @@
-import type { Book } from '../types';
+import type { Book } from '../../../shared/model/books';
 import { BookCard } from './BookCard';
 
 interface BookListProps { books: Book[]; wishlist: Book[]; inWishlist?: boolean; onToggle: (book: Book) => void }

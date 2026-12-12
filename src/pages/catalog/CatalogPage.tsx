@@ -1,7 +1,7 @@
-import type { Book, Filters } from '../types';
-import { FiltersPanel } from './FiltersPanel';
-import { SearchResults } from './SearchResults';
-import { Wishlist } from './Wishlist';
+import type { Book, Filters } from '../../shared/model/books';
+import { FiltersPanel } from '../../features/books/ui/FiltersPanel';
+import { SearchResults } from '../../features/books/ui/SearchResults';
+import { Wishlist } from '../../features/books/ui/Wishlist';
 
 interface CatalogPageProps {
   filters: Filters; page: number; wishlist: Book[];

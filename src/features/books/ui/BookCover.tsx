@@ -1,5 +1,6 @@
-import { PLACEHOLDER_COVER } from '../api/books';
-import type { Book } from '../types';
+import type { Book } from '../../../shared/model/books';
+
+const PLACEHOLDER_COVER = `${import.meta.env.BASE_URL}img/cover-placeholder.svg`;
 
 interface BookCoverProps { book: Book; className?: string }
 

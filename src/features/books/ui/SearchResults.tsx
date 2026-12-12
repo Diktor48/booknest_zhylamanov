@@ -1,12 +1,13 @@
 import { useCallback, useState } from 'react';
-import { MIN_QUERY_LENGTH, searchBooks } from '../api/books';
-import type { Book, Filters } from '../types';
-import { useRequest } from '../lib/useRequest';
+import { searchBooks } from '../../../api/books';
+import { MIN_QUERY_LENGTH } from '../../../shared/model/filters';
+import type { Book, Filters } from '../../../shared/model/books';
+import { useRequest } from '../model/useRequest';
 import { BookList } from './BookList';
 import { Pagination } from './Pagination';
-import { Spinner } from './Spinner';
-import { EmptyState } from './EmptyState';
-import { ErrorBox } from './ErrorBox';
+import { Spinner } from '../../../shared/ui/Spinner';
+import { EmptyState } from '../../../shared/ui/EmptyState';
+import { ErrorBox } from '../../../shared/ui/ErrorBox';
 
 interface SearchResultsProps {
   filters: Filters; page: number; wishlist: Book[];

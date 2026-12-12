@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
-import { readSaved, saveCurrent, STORAGE_KEY } from './lib/storage';
-import type { Book, Filters, SavedState } from './types';
-import { Header } from './components/Header';
-import { Footer } from './components/Footer';
-import { CatalogPage } from './components/CatalogPage';
-import { BookDetails } from './components/BookDetails';
+import { readSaved, saveCurrent, STORAGE_KEY, type SavedState } from '../features/books/model/storage';
+import type { Book, Filters } from '../shared/model/books';
+import { Header } from './ui/Header';
+import { Footer } from './ui/Footer';
+import { CatalogPage } from '../pages/catalog/CatalogPage';
+import { BookDetails } from '../pages/book/BookDetails';
 
 export default function App() {
   const [saved, setSaved] = useState<SavedState>(readSaved);

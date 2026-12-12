@@ -1,9 +1,16 @@
-import type { Book, SavedState } from '../types';
-import { defaultFilters, isGenre, isRecord, isSortOrder } from './filters';
-import { isWorkId } from '../api/books';
-import { legacyBooks } from '../data/legacy-books';
+import type { Book, Filters } from '../../../shared/model/books';
+import { defaultFilters, isGenre, isSortOrder } from '../../../shared/model/filters';
+import { isRecord } from '../../../shared/lib/isRecord';
+import { isWorkId } from '../../../api/books';
+import { legacyBooks } from './legacy-books';
 
 export const STORAGE_KEY = 'booknest:api:v1';
+
+export interface SavedState {
+  filters: Filters;
+  wishlist: Book[];
+  storageError: string;
+}
 
 function snapshot(value: unknown): Book | null {
   if (!isRecord(value) || typeof value.id !== 'string' || (!isWorkId(value.id) && !/^local-\d+$/.test(value.id))

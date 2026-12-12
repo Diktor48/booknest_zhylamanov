@@ -1,14 +1,14 @@
 import { useCallback, useState } from 'react';
-import { getBook, isWorkId } from '../api/books';
-import { API_BASE_URL } from '../api/client';
-import { useRequest } from '../lib/useRequest';
-import type { Book } from '../types';
-import { Badge } from './Badge';
-import { BookCover } from './BookCover';
-import { Button } from './Button';
-import { EmptyState } from './EmptyState';
-import { ErrorBox } from './ErrorBox';
-import { Spinner } from './Spinner';
+import { getBook, isWorkId } from '../../api/books';
+import { API_BASE_URL } from '../../api/client';
+import { useRequest } from '../../features/books/model/useRequest';
+import type { Book } from '../../shared/model/books';
+import { Badge } from '../../shared/ui/Badge';
+import { BookCover } from '../../features/books/ui/BookCover';
+import { Button } from '../../shared/ui/Button';
+import { EmptyState } from '../../shared/ui/EmptyState';
+import { ErrorBox } from '../../shared/ui/ErrorBox';
+import { Spinner } from '../../shared/ui/Spinner';
 
 interface BookDetailsProps { id: string | null; wishlist: Book[]; onToggle: (book: Book) => void }
 

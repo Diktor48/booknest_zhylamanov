@@ -1,4 +1,6 @@
-import type { Filters, Genre, SortOrder } from '../types';
+import type { Filters, Genre, SortOrder } from './books';
+
+export const MIN_QUERY_LENGTH = 2;
 
 export const genres: { value: Genre; label: string }[] = [
   { value: 'all', label: 'Все жанры' },
@@ -25,8 +27,4 @@ export function isGenre(value: unknown): value is Genre {
 
 export function isSortOrder(value: unknown): value is SortOrder {
   return sortOrders.some(sort => sort.value === value);
-}
-
-export function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }

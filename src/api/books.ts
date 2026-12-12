@@ -1,10 +1,8 @@
 import { ApiError, getJson } from './client';
-import { isRecord } from '../lib/filters';
-import type { Book, BookDetails, Filters, Genre, SearchResult, SortOrder } from '../types';
+import { isRecord } from '../shared/lib/isRecord';
+import type { Book, BookDetails, Filters, Genre, SearchResult, SortOrder } from '../shared/model/books';
 
 export const PAGE_SIZE = 20;
-export const MIN_QUERY_LENGTH = 2;
-export const PLACEHOLDER_COVER = `${import.meta.env.BASE_URL}img/cover-placeholder.svg`;
 const fields = 'key,title,author_name,first_publish_year,cover_i,ratings_average,ebook_access';
 const subjects: Partial<Record<Genre, string>> = { scifi: 'science_fiction', history: 'history', poetry: 'poetry', cs: 'computer_science', classic: 'classics' };
 const sorts: Partial<Record<SortOrder, string>> = { title: 'title', year: 'new', rating: 'rating' };

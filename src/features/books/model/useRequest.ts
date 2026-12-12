@@ -1,6 +1,11 @@
 import { useEffect, useState } from 'react';
-import { errorMessage } from '../api/client';
-import type { RequestState } from '../types';
+import { errorMessage } from '../../../api/client';
+
+type RequestState<T> =
+  | { status: 'loading' }
+  | { status: 'success'; data: T }
+  | { status: 'empty' }
+  | { status: 'error'; message: string };
 
 interface Result<T> { key: string; value: RequestState<T> }
 

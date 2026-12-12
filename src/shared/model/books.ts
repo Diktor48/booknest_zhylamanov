@@ -1,6 +1,5 @@
 export type Genre = 'all' | 'scifi' | 'history' | 'poetry' | 'cs' | 'classic';
 export type SortOrder = 'relevance' | 'title' | 'year' | 'rating';
-export type ErrorKind = 'http' | 'network' | 'timeout' | 'format';
 
 export interface Filters {
   query: string;
@@ -29,15 +28,3 @@ export interface SearchResult {
   books: Book[];
   total: number;
 }
-
-export interface SavedState {
-  filters: Filters;
-  wishlist: Book[];
-  storageError: string;
-}
-
-export type RequestState<T> =
-  | { status: 'loading' }
-  | { status: 'success'; data: T }
-  | { status: 'empty' }
-  | { status: 'error'; message: string };

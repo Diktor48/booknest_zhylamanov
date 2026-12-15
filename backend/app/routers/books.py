@@ -13,6 +13,9 @@ BookId = Annotated[int, Path(gt=0, description="Book identifier")]
 BOOK_NOT_FOUND = "Book not found"
 ISBN_CONFLICT = "A book with this ISBN already exists"
 UNKNOWN_AUTHOR = "Author does not exist"
+UNKNOWN_AUTHOR_DETAIL = [
+    {"loc": ["body", "author_id"], "msg": UNKNOWN_AUTHOR, "type": "value_error"}
+]
 
 
 @router.get("", response_model=Page[BookRead], status_code=200, summary="List books")
@@ -60,7 +63,7 @@ def create_book(data: BookCreate) -> BookRead:
     except DuplicateIsbn as error:
         raise HTTPException(409, ISBN_CONFLICT) from error
     except MissingAuthor as error:
-        raise HTTPException(422, UNKNOWN_AUTHOR) from error
+        raise HTTPException(422, UNKNOWN_AUTHOR_DETAIL) from error
 
 
 @router.patch(
@@ -79,7 +82,7 @@ def update_book(id: BookId, data: BookUpdate) -> BookRead:
     except DuplicateIsbn as error:
         raise HTTPException(409, ISBN_CONFLICT) from error
     except MissingAuthor as error:
-        raise HTTPException(422, UNKNOWN_AUTHOR) from error
+        raise HTTPException(422, UNKNOWN_AUTHOR_DETAIL) from error
 
 
 @router.delete(

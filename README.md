@@ -142,3 +142,35 @@ npm run build
 В [`docs/lab5/`](docs/lab5/) находятся схема дерева с владельцами состояния (`components.md`), реальное дерево React DevTools (`react-devtools.png`) и скриншоты каталога и деталей (`catalog.png`, `details.png`). DevTools снят через официальный `react-devtools-inline`, без добавления инструментов отладки в рабочую сборку.
 
 Для самопроверки: запустить Vite, ввести `tolkien`, совместить фильтры, перейти на следующую страницу, открыть книгу, добавить в список и обновить страницу. Отдельно проверить Offline и повтор после возврата сети.
+
+
+
+
+## ЛР 7 (W9) — REST API на FastAPI
+
+Backend работает на Python 3.13 и хранит каталог в памяти одного процесса. После перезапуска восстанавливаются демонстрационные записи.
+
+### Запуск из PowerShell
+
+```powershell
+cd backend
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --no-access-log
+```
+
+### Запуск из Git Bash на Windows
+
+```bash
+cd backend
+python -m venv .venv
+./.venv/Scripts/python.exe -m pip install -r requirements.txt
+./.venv/Scripts/python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --no-access-log
+```
+
+- [Swagger UI](http://127.0.0.1:8000/docs)
+- [OpenAPI](http://127.0.0.1:8000/openapi.json)
+- [Health check](http://127.0.0.1:8000/health)
+- [Описание API и сценарии проверки](docs/api-design.md)
+- [Экспорт OpenAPI](docs/openapi.json)
+- [Коллекция Postman](docs/booknest-lab7.postman_collection.json)

@@ -1,4 +1,5 @@
 from fastapi import APIRouter, FastAPI
+from pydantic import BaseModel, Field
 
 from app.config import API_PREFIX, API_TITLE, API_VERSION
 from app.core.logging import RequestLoggingMiddleware
@@ -18,10 +19,14 @@ app.add_middleware(RequestLoggingMiddleware)
 api = APIRouter(prefix=API_PREFIX)
 
 
-@app.get("/health", tags=["System"], summary="Check service health")
-def health() -> dict[str, str]:
+class HealthRead(BaseModel):
+    status: str = Field(examples=["ok"])
+
+
+@app.get("/health", tags=["System"], summary="Check service health", status_code=200)
+def health() -> HealthRead:
     """Return the status of the running application."""
-    return {"status": "ok"}
+    return HealthRead(status="ok")
 
 
 api.include_router(books.router)

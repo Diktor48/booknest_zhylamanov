@@ -12,7 +12,7 @@ AuthorId = Annotated[int, Field(gt=0, description="Identifier of an existing aut
 Year = Annotated[int, Field(ge=1, le=2100, description="Publication year")]
 Rating = Annotated[float, Field(ge=0, le=5, description="Catalog rating out of five")]
 Isbn = Annotated[
-    str, Field(min_length=13, max_length=13, description="Normalized thirteen-digit ISBN")
+    str, Field(min_length=13, max_length=13, description="ISBN-10 or ISBN-13, stored as ISBN-13")
 ]
 BOOK_EXAMPLE = {
     "title": "The Awakening",
@@ -32,7 +32,7 @@ def isbn13_check_digit(stem: str) -> str:
 
 
 class BookIsbnValidation(ApiModel):
-    @field_validator("isbn", mode="before", check_fields=False)
+    @field_validator("isbn", mode="before", check_fields=False, json_schema_input_type=str)
     @classmethod
     def normalize_isbn(cls, value: Any) -> Any:
         if not isinstance(value, str):

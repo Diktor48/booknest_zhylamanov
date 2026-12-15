@@ -1,7 +1,7 @@
 from fastapi import APIRouter, FastAPI
 
 from app.config import API_PREFIX, API_TITLE, API_VERSION
-from app.routers import books
+from app.routers import authors, books
 
 app = FastAPI(
     title=API_TITLE,
@@ -23,4 +23,5 @@ def health() -> dict[str, str]:
 
 
 api.include_router(books.router)
+api.include_router(authors.router)
 app.include_router(api)

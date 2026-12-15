@@ -39,7 +39,8 @@ class AuthorRead(AuthorCreate):
     id: Annotated[int, Field(gt=0, description="Author identifier")]
 
     model_config = ConfigDict(
+        frozen=True,
         json_schema_extra={
             "examples": [{"id": 1, "name": "Isaac Asimov", "bio": "Science fiction writer"}]
-        }
+        },
     )

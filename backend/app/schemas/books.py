@@ -85,4 +85,6 @@ class BookUpdate(BookCreate):
 class BookRead(BookCreate):
     id: Annotated[int, Field(gt=0, description="Book identifier")]
 
-    model_config = ConfigDict(json_schema_extra={"examples": [{"id": 4, **BOOK_EXAMPLE}]})
+    model_config = ConfigDict(
+        frozen=True, json_schema_extra={"examples": [{"id": 5, **BOOK_EXAMPLE}]}
+    )

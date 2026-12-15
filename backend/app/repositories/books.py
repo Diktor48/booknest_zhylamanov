@@ -1,14 +1,39 @@
+from typing import Literal
+
 from app.repositories.catalog import Catalog, DuplicateIsbn, MissingAuthor, MissingBook, catalog
-from app.schemas.books import BookCreate, BookRead, BookUpdate
+from app.schemas.books import BookCreate, BookRead, BookUpdate, Genre
+
+type BookSort = Literal["id", "title", "year", "rating"]
 
 
 class BookRepository:
     def __init__(self, catalog: Catalog) -> None:
         self.catalog = catalog
 
-    def list(self) -> list[BookRead]:
+    def search(
+        self, query: str, genre: Genre | None, available_only: bool, sort: BookSort
+    ) -> list[BookRead]:
+        isbn_term = query.replace("-", "").replace(" ", "")
         with self.catalog.lock:
-            return list(self.catalog.books.values())
+            matches = [
+                book
+                for book in self.catalog.books.values()
+                if (genre is None or book.genre == genre)
+                and (not available_only or book.available)
+                and (
+                    query in book.title.casefold()
+                    or query in self.catalog.authors[book.author_id].name.casefold()
+                    or (isbn_term and isbn_term in book.isbn)
+                )
+            ]
+        match sort:
+            case "title":
+                matches.sort(key=lambda book: (book.title.casefold(), book.id))
+            case "year":
+                matches.sort(key=lambda book: (-(book.year or 0), book.id))
+            case "rating":
+                matches.sort(key=lambda book: (book.rating is None, -(book.rating or 0), book.id))
+        return matches
 
     def get(self, book_id: int) -> BookRead:
         with self.catalog.lock:

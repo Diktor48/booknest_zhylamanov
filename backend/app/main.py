@@ -1,6 +1,7 @@
 from fastapi import APIRouter, FastAPI
 
 from app.config import API_PREFIX, API_TITLE, API_VERSION
+from app.core.logging import RequestLoggingMiddleware
 from app.routers import authors, books
 
 app = FastAPI(
@@ -13,6 +14,7 @@ app = FastAPI(
         {"name": "Authors", "description": "Author and bibliography operations"},
     ],
 )
+app.add_middleware(RequestLoggingMiddleware)
 api = APIRouter(prefix=API_PREFIX)
 
 

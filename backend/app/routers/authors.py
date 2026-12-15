@@ -2,7 +2,8 @@ from typing import Annotated, Literal
 
 from fastapi import APIRouter, HTTPException, Path, Query, Response
 
-from app.core.responses import Page, error_response, paginate
+from app.core.pagination import PageParams
+from app.core.responses import Page, error_response
 from app.repositories.authors import AuthorHasBooks, authors
 from app.repositories.catalog import MissingAuthor
 from app.schemas.authors import AuthorCreate, AuthorRead, AuthorUpdate
@@ -16,17 +17,16 @@ AUTHOR_LINKED = "Author still has books in the catalog"
 
 @router.get("", response_model=Page[AuthorRead], status_code=200, summary="List authors")
 def list_authors(
+    pagination: PageParams,
     q: Annotated[str | None, Query(max_length=160, description="Search author names")] = None,
     sort: Annotated[Literal["id", "name"], Query(description="Sort by ID or name")] = "id",
-    page: Annotated[int, Query(ge=1, description="Page number, starting at 1")] = 1,
-    size: Annotated[int, Query(ge=1, le=100, description="Items per page")] = 20,
 ) -> Page[AuthorRead]:
     """Search names case-insensitively and return the requested page."""
     term = q.strip().casefold() if q else ""
     matches = [author for author in authors.list_authors() if term in author.name.casefold()]
     if sort == "name":
         matches.sort(key=lambda author: (author.name.casefold(), author.id))
-    return paginate(matches, page, size)
+    return pagination.slice(matches)
 
 
 @router.get(
@@ -91,11 +91,10 @@ def delete_author(id: AuthorId) -> None:
 )
 def list_author_books(
     id: AuthorId,
-    page: Annotated[int, Query(ge=1, description="Page number, starting at 1")] = 1,
-    size: Annotated[int, Query(ge=1, le=100, description="Items per page")] = 20,
+    pagination: PageParams,
 ) -> Page[BookRead]:
     """Return a page of books by this author, in ascending ID order."""
     try:
-        return paginate(authors.list_books(id), page, size)
+        return pagination.slice(authors.list_books(id))
     except MissingAuthor as error:
         raise HTTPException(404, AUTHOR_NOT_FOUND) from error

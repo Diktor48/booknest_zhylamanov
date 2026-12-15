@@ -2,10 +2,11 @@ from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Path, Query, Response
 
-from app.core.responses import Page, error_response, paginate
-from app.repositories.books import books
+from app.core.pagination import PageParams
+from app.core.responses import Page, error_response
+from app.repositories.books import BookSort, books
 from app.repositories.catalog import DuplicateIsbn, MissingAuthor, MissingBook
-from app.schemas.books import BookCreate, BookRead, BookUpdate
+from app.schemas.books import BookCreate, BookRead, BookUpdate, Genre
 
 router = APIRouter(prefix="/books", tags=["Books"])
 BookId = Annotated[int, Path(gt=0, description="Book identifier")]
@@ -16,11 +17,18 @@ UNKNOWN_AUTHOR = "Author does not exist"
 
 @router.get("", response_model=Page[BookRead], status_code=200, summary="List books")
 def list_books(
-    page: Annotated[int, Query(ge=1, description="Page number, starting at 1")] = 1,
-    size: Annotated[int, Query(ge=1, le=100, description="Items per page")] = 20,
+    pagination: PageParams,
+    q: Annotated[str | None, Query(max_length=160, description="Search title, author, or ISBN")] = (
+        None
+    ),
+    genre: Annotated[Genre | None, Query(description="Limit results to this genre")] = None,
+    available_only: Annotated[bool, Query(description="Only return available books")] = False,
+    sort: Annotated[
+        BookSort, Query(description="Sort by ID, title, descending year, or descending rating")
+    ] = "id",
 ) -> Page[BookRead]:
-    """Return a page from the catalog."""
-    return paginate(books.list(), page, size)
+    """Search and filter the catalog, sort matches, and return the requested page."""
+    return pagination.slice(books.search((q or "").strip().casefold(), genre, available_only, sort))
 
 
 @router.get(

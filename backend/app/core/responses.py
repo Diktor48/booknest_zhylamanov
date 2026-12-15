@@ -8,11 +8,6 @@ class Page[T](BaseModel):
     size: int = Field(ge=1, description="Requested page size")
 
 
-def paginate[T](items: list[T], page: int, size: int) -> Page[T]:
-    start = (page - 1) * size
-    return Page[T](items=items[start : start + size], total=len(items), page=page, size=size)
-
-
 class ErrorDetail(BaseModel):
     detail: str
 

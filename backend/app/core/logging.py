@@ -1,7 +1,9 @@
 import logging
+import re
 from time import perf_counter
 from uuid import uuid4
 
+from starlette.datastructures import Headers
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from app.core.responses import failure
@@ -19,7 +21,10 @@ class RequestLoggingMiddleware:
             return
 
         started_at = perf_counter()
-        scope["request_id"] = str(uuid4())
+        incoming = Headers(scope=scope).get("x-request-id", "")
+        scope["request_id"] = (
+            incoming if re.fullmatch(r"[A-Za-z0-9._-]{1,64}", incoming) else str(uuid4())
+        )
         status = 500
         started = False
         replaced = False

@@ -6,10 +6,9 @@ from pathlib import Path
 
 import certifi
 import psycopg
+from app.core.security import hash_password
 from psycopg import sql
 from sqlalchemy.engine import make_url
-
-from app.core.security import hash_password
 
 
 def migrate(revision):
@@ -35,11 +34,12 @@ def initialize():
         conn.execute("SELECT pg_advisory_lock(12)")
         if not conn.execute("SELECT to_regclass('alembic_version')").fetchone()[0]:
             migrate("0002")
-        if conn.execute("SELECT version_num FROM alembic_version").fetchone() == (
-            "0002",
+        version = conn.execute("SELECT version_num FROM alembic_version").fetchone()
+        if (
+            version == ("0002",)
+            and not conn.execute("SELECT 1 FROM authors LIMIT 1").fetchone()
         ):
-            if not conn.execute("SELECT 1 FROM authors LIMIT 1").fetchone():
-                conn.execute(Path("seed.sql").read_text(encoding="utf8"))
+            conn.execute(Path("seed.sql").read_text(encoding="utf8"))
         migrate("head")
         with conn.transaction():
             for index, role in [(1, "member"), (9, "librarian")]:

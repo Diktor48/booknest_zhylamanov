@@ -74,6 +74,12 @@ def main():
             conn.execute(Path("../db/seed.sql").read_text(encoding="utf8"))
             migrate("upgrade", "head")
             conn.execute(Path("grants9.sql").read_text().replace("booknest9_api", role))
+            if name.endswith("_test"):
+                from demo_users import provision
+
+                provision(
+                    conn, {f"member{i}@example.org": secrets.token_hex(20) + "A1" for i in (1, 9)}
+                )
         migrate("check")
         print(name, "ready")
 

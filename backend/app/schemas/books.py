@@ -1,8 +1,7 @@
 import re
 from typing import Annotated, Any, Literal
 
-from pydantic import ConfigDict, Field, field_validator
-from pydantic.experimental.missing_sentinel import MISSING
+from pydantic import MISSING, ConfigDict, Field, field_validator
 
 from app.schemas.common import ApiModel, LongText, Text
 

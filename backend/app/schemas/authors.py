@@ -1,7 +1,6 @@
 from typing import Annotated, Any
 
-from pydantic import BeforeValidator, ConfigDict, Field
-from pydantic.experimental.missing_sentinel import MISSING
+from pydantic import MISSING, BeforeValidator, ConfigDict, Field
 
 from app.schemas.common import ApiModel, LongText, Text
 

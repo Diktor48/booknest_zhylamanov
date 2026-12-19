@@ -1,0 +1,21 @@
+Operation                                      guest      member   librarian
+GET /api/v1/books                                200         200         200
+POST /api/v1/books                               401         403         201
+PATCH /api/v1/books/{id}                         401         403         200
+DELETE /api/v1/books/{id}                        401         403         204
+POST /api/v1/loans                               401         201         201
+GET /api/v1/loans/other                          401         404         200
+
+FOR UPDATE waiters: 2
+Concurrent issue: 201 + 409, one active loan
+POST /api/v1/loans/63b1fa8f-4365-4abd-8008-81dab62a53da/return 200
+POST /auth/token 200
+GET /auth/me 200
+GET /auth/me 401
+POST /auth/refresh 401
+GET /auth/me 401
+POST /auth/refresh 401
+OPTIONS http://localhost:5173 200
+OPTIONS http://127.0.0.1:5173 200
+OPTIONS https://invalid.example 400
+Parameter binding, error and log checks OK

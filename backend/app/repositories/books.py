@@ -1,6 +1,7 @@
 from sqlalchemy import func, select
+from sqlalchemy.orm import selectinload
 
-from app.models import Book, BookGenre, Genre, Loan
+from app.models import Author, Book, BookGenre, Genre, Loan
 
 
 def borrowed(book_id):
@@ -11,11 +12,33 @@ def borrowed(book_id):
     )
 
 
-def listing(db, author_id=None):
-    stmt = select(Book).order_by(Book.id)
+def listing(db, page, term, genre, available_only, sort, author_id):
+    available = Book.enabled & (borrowed(Book.id) < Book.total_copies)
+    stmt = select(Book, available)
     if author_id is not None:
         stmt = stmt.where(Book.author_id == author_id)
-    return db.scalars(stmt).all()
+    if term:
+        isbn = term.replace("-", "").replace(" ", "")
+        matches = Book.title.icontains(term, autoescape=True) | Author.name.icontains(
+            term, autoescape=True
+        )
+        if isbn:
+            matches |= Book.isbn.contains(isbn, autoescape=True)
+        stmt = stmt.join(Book.author).where(matches)
+    if genre:
+        stmt = stmt.where(Book.genres.any(Genre.code == genre))
+    if available_only:
+        stmt = stmt.where(available)
+    total = db.scalar(stmt.with_only_columns(func.count(), maintain_column_froms=True))
+    order = {
+        "title": func.lower(Book.title),
+        "year": Book.year.desc().nullslast(),
+        "rating": Book.rating.desc().nullslast(),
+    }
+    if sort in order:
+        stmt = stmt.order_by(order[sort])
+    stmt = stmt.options(selectinload(Book.genre_links).selectinload(BookGenre.genre))
+    return db.execute(stmt.order_by(Book.id).limit(page.size).offset(page.offset)).all(), total
 
 
 def in_use(db, key):

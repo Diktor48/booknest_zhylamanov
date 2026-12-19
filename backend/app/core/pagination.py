@@ -11,14 +11,12 @@ class Pagination:
     page: int
     size: int
 
-    def slice[T](self, items: list[T]) -> Page[T]:
-        start = (self.page - 1) * self.size
-        return Page[T](
-            items=items[start : start + self.size],
-            total=len(items),
-            page=self.page,
-            size=self.size,
-        )
+    @property
+    def offset(self):
+        return min((self.page - 1) * self.size, 2**63 - 1)
+
+    def result[T](self, items: list[T], total: int) -> Page[T]:
+        return Page[T](items=items, total=total, page=self.page, size=self.size)
 
 
 def pagination(

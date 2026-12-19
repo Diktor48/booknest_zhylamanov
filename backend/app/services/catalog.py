@@ -46,7 +46,7 @@ def author_read(author):
     return AuthorRead.model_validate(author, from_attributes=True)
 
 
-def book_read(db, book):
+def book_read(db, book, available=None):
     primary = next((link for link in book.genre_links if link.is_primary), None)
     if primary is None:
         raise HTTPException(409, "Book has no primary genre")
@@ -59,7 +59,9 @@ def book_read(db, book):
         rating=book.rating,
         description=book.description,
         genre=primary.genre.code,
-        available=book.enabled and books.in_use(db, book.id) < book.total_copies,
+        available=available
+        if available is not None
+        else book.enabled and books.in_use(db, book.id) < book.total_copies,
     )
 
 
@@ -103,36 +105,14 @@ def delete(db, model, key):
 
 
 def list_authors(db, pagination, q, sort):
-    term = (q or "").strip().casefold()
-    items = [author_read(a) for a in authors.listing(db) if term in a.name.casefold()]
-    if sort == "name":
-        items.sort(key=lambda a: (a.name.casefold(), a.id))
-    return pagination.slice(items)
+    rows, total = authors.listing(db, pagination, (q or "").strip(), sort)
+    return pagination.result([author_read(a) for a in rows], total)
 
 
 def list_books(db, pagination, q=None, genre=None, available_only=False, sort="id", author_id=None):
     if author_id:
         require(db, Author, author_id)
-    term = (q or "").strip().casefold()
-    isbn = term.replace("-", "").replace(" ", "")
-    items = []
-    for b in books.listing(db, author_id):
-        if genre and not any(g.code == genre for g in b.genres):
-            continue
-        if (
-            term
-            and term not in b.title.casefold()
-            and term not in b.author.name.casefold()
-            and not (isbn and isbn in b.isbn)
-        ):
-            continue
-        item = book_read(db, b)
-        if not available_only or item.available:
-            items.append(item)
-    if sort == "title":
-        items.sort(key=lambda b: b.title.casefold())
-    elif sort != "id":
-        items.sort(
-            key=lambda b: getattr(b, sort) if getattr(b, sort) is not None else -1, reverse=True
-        )
-    return pagination.slice(items)
+    rows, total = books.listing(
+        db, pagination, (q or "").strip(), genre, available_only, sort, author_id
+    )
+    return pagination.result([book_read(db, b, available) for b, available in rows], total)

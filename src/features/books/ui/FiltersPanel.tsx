@@ -11,9 +11,9 @@ export function FiltersPanel({ filters, onChange }: FiltersPanelProps) {
       onReset={event => { event.preventDefault(); onChange(defaultFilters()); }}>
       <p className="form__field"><label className="form__label" htmlFor="q">Название или автор</label>
         <input className="form__input" id="q" name="q" type="search" maxLength={100} minLength={MIN_QUERY_LENGTH}
-          value={filters.query} placeholder="Например, Solaris или Tolkien" aria-describedby="search-hint"
+          value={filters.query} placeholder="Например, Foundation или Wells" aria-describedby="search-hint"
           onChange={event => onChange({ ...filters, query: event.target.value })} />
-        <small id="search-hint">Введите минимум {MIN_QUERY_LENGTH} символа. Поиск по Open Library.</small>
+        <small id="search-hint">Введите минимум {MIN_QUERY_LENGTH} символа. Можно искать по ISBN.</small>
       </p>
       <p className="form__field"><label className="form__label" htmlFor="genre">Жанр</label>
         <select className="form__select" id="genre" name="genre" value={filters.genre} onChange={event => {
@@ -28,7 +28,7 @@ export function FiltersPanel({ filters, onChange }: FiltersPanelProps) {
       <p className="form__field form__field--check">
         <input className="form__check" id="available" name="available" type="checkbox" checked={filters.available}
           onChange={event => onChange({ ...filters, available: event.target.checked })} />
-        <label className="form__label form__label--inline" htmlFor="available">Можно читать бесплатно</label>
+        <label className="form__label form__label--inline" htmlFor="available">Доступна для выдачи</label>
       </p>
       <Button type="reset">Сбросить</Button>
     </form>

@@ -11,7 +11,7 @@ export const genres: { value: Genre; label: string }[] = [
   { value: 'classic', label: 'Классика' },
 ];
 export const sortOrders: { value: SortOrder; label: string }[] = [
-  { value: 'relevance', label: 'По соответствию запросу' },
+  { value: 'relevance', label: 'По порядку добавления' },
   { value: 'title', label: 'По названию (А–Я)' },
   { value: 'year', label: 'По году (новые сначала)' },
   { value: 'rating', label: 'По рейтингу' },

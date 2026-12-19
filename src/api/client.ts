@@ -2,7 +2,6 @@ import { isRecord } from '../shared/lib/isRecord';
 
 type ErrorKind = 'http' | 'network' | 'timeout' | 'format';
 
-export const API_BASE_URL = 'https://openlibrary.org';
 
 export class ApiError extends Error {
   status: number;
@@ -20,12 +19,6 @@ export class ApiError extends Error {
     this.code = code;
     this.requestId = requestId;
   }
-}
-
-export function getJson(path: string, params: Record<string, string | number> = {}, signal?: AbortSignal): Promise<unknown> {
-  const url = new URL(path, API_BASE_URL);
-  url.search = new URLSearchParams(Object.entries(params).map(([key, value]) => [key, String(value)])).toString();
-  return requestJson(url, { signal });
 }
 
 export async function requestJson(url: URL, options: RequestInit = {}): Promise<unknown> {

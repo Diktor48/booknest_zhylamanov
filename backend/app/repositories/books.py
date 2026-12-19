@@ -1,5 +1,5 @@
 from sqlalchemy import func, select
-from sqlalchemy.orm import selectinload
+from sqlalchemy.orm import joinedload, selectinload
 
 from app.models import Author, Book, BookGenre, Genre, Loan
 
@@ -37,7 +37,9 @@ def listing(db, page, term, genre, available_only, sort, author_id):
     }
     if sort in order:
         stmt = stmt.order_by(order[sort])
-    stmt = stmt.options(selectinload(Book.genre_links).selectinload(BookGenre.genre))
+    stmt = stmt.options(
+        joinedload(Book.author), selectinload(Book.genre_links).selectinload(BookGenre.genre)
+    )
     return db.execute(stmt.order_by(Book.id).limit(page.size).offset(page.offset)).all(), total
 
 

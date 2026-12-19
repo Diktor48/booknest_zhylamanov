@@ -83,6 +83,9 @@ class BookUpdate(BookCreate):
 
 
 class BookRead(BookCreate):
+    author_name: str
+    genres: list[Genre]
+    enabled: bool
     id: Annotated[int, Field(gt=0, description="Book identifier")]
 
     model_config = ConfigDict(

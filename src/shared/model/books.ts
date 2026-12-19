@@ -21,6 +21,7 @@ export interface Book {
 
 export interface BookDetails extends Book {
   description: string;
+  isbn: string;
   subjects: string[];
 }
 

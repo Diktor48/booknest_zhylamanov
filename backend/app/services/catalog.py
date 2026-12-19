@@ -59,6 +59,9 @@ def book_read(db, book, available=None):
         rating=book.rating,
         description=book.description,
         genre=primary.genre.code,
+        genres=sorted(link.genre.code for link in book.genre_links),
+        author_name=book.author.name,
+        enabled=book.enabled,
         available=available
         if available is not None
         else book.enabled and books.in_use(db, book.id) < book.total_copies,

@@ -1,4 +1,4 @@
-import { API_BASE_URL, ApiError } from '../../api/client';
+import { ApiError } from '../../api/client';
 import { useBookDetails } from '../../features/books/model/useBookDetails';
 import type { Book } from '../../shared/model/books';
 import { Badge } from '../../shared/ui/Badge';
@@ -30,7 +30,7 @@ export function BookDetails({ wishlist, onToggle }: BookDetailsProps) {
       {request.status === 'error' && <ErrorBox message={request.message} onRetry={retry} />}
       {book && <article className="book">
         <figure className="book__cover"><BookCover book={book} className="book__cover-img" />
-          <figcaption className="book__caption">Обложка из Open Library</figcaption>
+          <figcaption className="book__caption">ISBN {book.isbn}</figcaption>
         </figure>
         <section className="book__specs" aria-labelledby="specs-title">
           <h2 className="section-title" id="specs-title">Характеристики</h2>
@@ -38,13 +38,12 @@ export function BookDetails({ wishlist, onToggle }: BookDetailsProps) {
             <dt className="specs__term">Автор</dt><dd className="specs__value">{book.author}</dd>
             <dt className="specs__term">Первое издание</dt><dd className="specs__value">{book.year ?? 'Не указан'}</dd>
             <dt className="specs__term">Рейтинг</dt><dd className="specs__value">{book.rating === null ? 'Не указан' : `${book.rating.toFixed(1)} из 5`}</dd>
-            <dt className="specs__term">Чтение онлайн</dt><dd className="specs__value"><Badge tone={book.available ? 'positive' : 'normal'}>
-              {!book.accessKnown ? 'Доступность не указана' : book.available ? 'Можно читать бесплатно' : 'Свободное чтение не подтверждено'}
+            <dt className="specs__term">Выдача</dt><dd className="specs__value"><Badge tone={book.available ? 'positive' : 'normal'}>
+              {!book.accessKnown ? 'Доступность не указана' : book.available ? 'Доступна для выдачи' : 'Сейчас недоступна'}
             </Badge></dd>
-            <dt className="specs__term">Темы</dt><dd className="specs__value">{book.subjects.join(', ') || 'Не указаны'}</dd>
+            <dt className="specs__term">Жанры</dt><dd className="specs__value">{book.subjects.join(', ') || 'Не указаны'}</dd>
           </dl>
           <Button className="book-card__wish" aria-pressed={selected} onClick={() => onToggle(book)}>{selected ? 'В моём списке' : 'Хочу прочитать'}</Button>
-          <p><a href={`${API_BASE_URL}/works/${book.id}`}>Открыть книгу в Open Library</a></p>
           <p><Link to={`/books/new?bookId=${book.id}`}>Учебная форма выдачи</Link></p>
         </section>
         <section className="book__description" aria-labelledby="desc-title">

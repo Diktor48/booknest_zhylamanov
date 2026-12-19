@@ -11,14 +11,14 @@ export interface SavedState {
 }
 
 function snapshot(value: unknown): Book | null {
-  if (!isRecord(value) || typeof value.id !== 'string' || (!isWorkId(value.id) && !/^local-\d+$/.test(value.id))
+  if (!isRecord(value) || typeof value.id !== 'string' || (!isWorkId(value.id) && !/^(local-\d+|OL\d+W)$/.test(value.id))
     || typeof value.title !== 'string' || typeof value.author !== 'string') return null;
   return {
     id: value.id, title: value.title.slice(0, 500), author: value.author.slice(0, 500),
     year: typeof value.year === 'number' && Number.isInteger(value.year) ? value.year : null,
     coverId: typeof value.coverId === 'number' && Number.isInteger(value.coverId) && value.coverId > 0 ? value.coverId : null,
     rating: typeof value.rating === 'number' && Number.isFinite(value.rating) ? value.rating : null,
-    available: value.available === true, accessKnown: value.accessKnown === true,
+    available: value.available === true, accessKnown: isWorkId(value.id) && value.accessKnown === true,
   };
 }
 

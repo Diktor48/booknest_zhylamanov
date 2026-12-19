@@ -14,7 +14,7 @@ export function BookCard({ book, selected, inWishlist = false, onToggle }: BookC
     <BookCover book={book} />
     <p className="book-card__meta">{book.rating === null ? 'Рейтинг не указан' : `Рейтинг ${book.rating.toFixed(1)} из 5`}</p>
     <p className="book-card__status"><Badge tone={book.available ? 'positive' : 'normal'}>
-      {!book.accessKnown ? 'Доступность не указана' : book.available ? 'Можно читать бесплатно' : 'Свободное чтение не подтверждено'}
+      {!book.accessKnown ? 'Архивная запись' : book.available ? 'Доступна для выдачи' : 'Сейчас недоступна'}
     </Badge></p>
     <Button className="book-card__wish" aria-label={`${buttonText}: ${book.title}`}
       aria-pressed={inWishlist ? undefined : selected} onClick={() => onToggle(book)}>{buttonText}</Button>

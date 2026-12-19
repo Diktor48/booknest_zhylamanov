@@ -11,7 +11,7 @@ function hasNoBooks(result: SearchResult): boolean {
 
 export function useBooks(filters: Filters, page: number) {
   const load = useCallback((signal: AbortSignal) => searchBooks(filters, page, signal), [filters, page]);
-  const canSearch = filters.query.trim().length >= MIN_QUERY_LENGTH;
+  const canSearch = !filters.query.trim() || filters.query.trim().length >= MIN_QUERY_LENGTH;
   const result = useFetch(load, {
     enabled: canSearch,
     delay: 350,

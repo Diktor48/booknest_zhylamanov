@@ -18,10 +18,10 @@ export function SearchResults({ filters, page, wishlist, onPageChange, onToggle 
     <h2 className="section-title" id="list-title" aria-live="polite">
       {request.status === 'success' ? `Найдено книг: ${request.data.total}` : 'Результаты поиска'}
     </h2>
-    {request.status === 'loading' && <Spinner message="Загрузка книг из Open Library…" />}
+    {request.status === 'loading' && <Spinner message="Загрузка книг…" />}
     {request.status === 'error' && <ErrorBox message={request.message} onRetry={retry} />}
     {request.status === 'empty' && <EmptyState message={canSearch ? 'Книги не найдены. Измените запрос или сбросьте фильтры.'
-      : `Введите не менее ${MIN_QUERY_LENGTH} символов для поиска в Open Library.`} />}
+      : `Введите не менее ${MIN_QUERY_LENGTH} символов для поиска.`} />}
     {request.status === 'success' && <div className="api-panel">
       <BookList books={request.data.books} wishlist={wishlist} onToggle={onToggle} />
       <Pagination page={page} total={request.data.total} onPageChange={onPageChange} />

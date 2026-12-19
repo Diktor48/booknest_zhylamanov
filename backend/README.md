@@ -1,3 +1,9 @@
+# BookNest 10 · FastAPI
+
+Для ветки lab-10/integration используйте [актуальное руководство](../README.md). Адрес сервера задаётся в корневом .env, запуск из backend через `python run.py`. Регрессионная проверка выполняется командой `pytest -q`. Скрипты verify_api.py и verify_security.py относятся к старым веткам.
+
+---
+
 # BookNest 9 · аутентификация и выдачи
 
 ## Текущий запуск в Git Bash

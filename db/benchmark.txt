@@ -1,0 +1,64 @@
+BEGIN
+CREATE TABLE
+ALTER TABLE
+INSERT 0 100000
+BEFORE
+ANALYZE
+                                                  QUERY PLAN
+--------------------------------------------------------------------------------------------------------------
+ Sort  (cost=2389.05..2391.78 rows=1091 width=20) (actual time=6.860..6.885 rows=987 loops=1)
+   Sort Key: due_date, id
+   Sort Method: quicksort  Memory: 63kB
+   ->  Seq Scan on loans  (cost=0.00..2334.00 rows=1091 width=20) (actual time=0.029..6.683 rows=987 loops=1)
+         Filter: ((returned_at IS NULL) AND (due_date < CURRENT_DATE))
+         Rows Removed by Filter: 99013
+ Planning Time: 0.381 ms
+ Execution Time: 6.920 ms
+(8 rows)
+
+                                                QUERY PLAN
+-----------------------------------------------------------------------------------------------------------
+ Sort  (cost=2084.17..2084.19 rows=10 width=20) (actual time=3.499..3.499 rows=10 loops=1)
+   Sort Key: issued_at DESC, id
+   Sort Method: quicksort  Memory: 25kB
+   ->  Seq Scan on loans  (cost=0.00..2084.00 rows=10 width=20) (actual time=0.347..3.495 rows=10 loops=1)
+         Filter: (user_id = 1)
+         Rows Removed by Filter: 99990
+ Planning Time: 0.048 ms
+ Execution Time: 3.505 ms
+(8 rows)
+
+AFTER
+CREATE INDEX
+CREATE INDEX
+ANALYZE
+ANALYZE
+                                                              QUERY PLAN
+--------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=975.75..978.21 rows=984 width=20) (actual time=0.609..0.631 rows=987 loops=1)
+   Sort Key: due_date, id
+   Sort Method: quicksort  Memory: 63kB
+   ->  Bitmap Heap Scan on loans  (cost=35.90..926.83 rows=984 width=20) (actual time=0.169..0.443 rows=987 loops=1)
+         Recheck Cond: ((due_date < CURRENT_DATE) AND (returned_at IS NULL))
+         Heap Blocks: exact=825
+         ->  Bitmap Index Scan on loans_open_due_idx  (cost=0.00..35.66 rows=984 width=0) (actual time=0.110..0.110 rows=987 loops=1)
+               Index Cond: (due_date < CURRENT_DATE)
+ Planning Time: 0.157 ms
+ Execution Time: 0.663 ms
+(10 rows)
+
+                                                               QUERY PLAN
+-----------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=41.50..41.53 rows=10 width=20) (actual time=0.039..0.040 rows=10 loops=1)
+   Sort Key: issued_at DESC, id
+   Sort Method: quicksort  Memory: 25kB
+   ->  Bitmap Heap Scan on loans  (cost=4.50..41.33 rows=10 width=20) (actual time=0.031..0.035 rows=10 loops=1)
+         Recheck Cond: (user_id = 1)
+         Heap Blocks: exact=10
+         ->  Bitmap Index Scan on loans_reader_history_idx  (cost=0.00..4.49 rows=10 width=0) (actual time=0.027..0.027 rows=10 loops=1)
+               Index Cond: (user_id = 1)
+ Planning Time: 0.045 ms
+ Execution Time: 0.045 ms
+(10 rows)
+
+ROLLBACK

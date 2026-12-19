@@ -35,6 +35,7 @@ api = APIRouter(prefix=API_PREFIX)
 
 class HealthRead(BaseModel):
     status: str = Field(examples=["ok"])
+    version: str = API_VERSION
 
 
 @app.get("/health", tags=["System"], summary="Check service health", status_code=200)

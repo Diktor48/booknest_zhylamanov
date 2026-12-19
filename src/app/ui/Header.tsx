@@ -14,12 +14,14 @@ export function Header({ wishlistCount }: HeaderProps) {
     <Link className="site-logo" to="/books" aria-label="BookNest, на главную">BookNest</Link>
     <nav className="site-nav" aria-label="Основная навигация"><ul className="site-nav__list">
       <li><NavLink className="site-nav__link" to="/books" end>Каталог</NavLink></li>
-      <li><NavLink className="site-nav__link" to="/books/new">Выдача книги</NavLink></li>
+      {user && <li><NavLink className="site-nav__link" to="/loans">
+        {user.role === 'librarian' ? 'Все выдачи' : 'Мои выдачи'}
+      </NavLink></li>}
       <li><NavLink className="site-nav__link" to="/wishlist">Мой список ({wishlistCount})</NavLink></li>
     </ul></nav>
     <div className="site-preferences">
       <div className="site-preferences__auth">
-        {user ? <><span>{user.name}</span><Button onClick={signOut}>Выйти</Button></>
+        {user ? <><span>{user.email} · {user.role}</span><Button onClick={signOut}>Выйти</Button></>
           : <NavLink className="site-nav__link" to="/login">Войти</NavLink>}
       </div>
       <label className="site-preferences__theme">

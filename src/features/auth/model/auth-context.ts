@@ -1,13 +1,14 @@
 import { createContext, useContext } from 'react';
 
 export interface CurrentUser {
-  readonly id: string;
-  readonly name: string;
+  readonly id: number;
+  readonly email: string;
+  readonly role: 'member' | 'librarian';
 }
 
 interface AuthValue {
   user: CurrentUser | null;
-  signIn: () => void;
+  signIn: (email: string, password: string) => Promise<void>;
   signOut: () => void;
 }
 

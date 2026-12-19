@@ -505,3 +505,36 @@
 @keyframes spinner-turn {
   to { transform: rotate(1turn); }
 }
+.site-preferences,
+.site-preferences__auth {
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+
+.site-main.auth-page { max-width: 34rem; }
+.site-main.loan-desk { max-width: 64rem; gap: var(--sp-5); }
+.auth-card, .desk-form {
+  background: var(--surface);
+  padding: clamp(1rem, 4vw, 2rem);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+}
+
+.desk-form, .desk-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  align-items: end;
+}
+
+.desk-form .form__field { flex: 1 1 14rem; min-width: 0; }
+.desk-form .form__select { width: 100%; }
+.desk-row {
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--sp-4) 0;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.desk-row p, .auth-card small { color: var(--muted); font-size: var(--fs-sm); }

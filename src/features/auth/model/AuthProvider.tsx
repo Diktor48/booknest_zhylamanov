@@ -1,32 +1,33 @@
-import { useCallback, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { z } from 'zod';
+import { booknest, setAccess } from '../../../api/client';
 import { AuthContext, type CurrentUser } from './auth-context';
 
-const demoUser: CurrentUser = { id: 'demo-reader', name: 'Учебный читатель' };
-const sessionKey = 'booknest:demo-session';
-
-function readSession(): boolean {
-  try {
-    return sessionStorage.getItem(sessionKey) === 'active';
-  } catch {
-    return false;
-  }
-}
+const profile = z.object({ id: z.number(), email: z.string(), role: z.enum(['member', 'librarian']) });
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [signedIn, setSignedIn] = useState(readSession);
-  const updateSession = useCallback((active: boolean) => {
-    setSignedIn(active);
-    try {
-      if (active) sessionStorage.setItem(sessionKey, 'active');
-      else sessionStorage.removeItem(sessionKey);
-    } catch {
-      // Учебная сессия продолжает работать в памяти приложения.
-    }
+  const [user, setUser] = useState<CurrentUser | null>(null);
+  const signOut = useCallback(() => {
+    setAccess(null);
+    setUser(null);
   }, []);
-  const value = useMemo(() => ({
-    user: signedIn ? demoUser : null,
-    signIn: () => updateSession(true),
-    signOut: () => updateSession(false),
-  }), [signedIn, updateSession]);
+  useEffect(() => {
+    window.addEventListener('booknest:expired', signOut);
+    return () => window.removeEventListener('booknest:expired', signOut);
+  }, [signOut]);
+
+  const signIn = useCallback(async (email: string, password: string) => {
+    const body = new URLSearchParams({ username: email, password });
+    const result = await booknest('/auth/token', { method: 'POST', body });
+    setAccess(z.object({ access_token: z.string() }).parse(result).access_token);
+    try {
+      setUser(profile.parse(await booknest('/auth/me')));
+    } catch (error) {
+      signOut();
+      throw error;
+    }
+  }, [signOut]);
+
+  const value = useMemo(() => ({ user, signIn, signOut }), [user, signIn, signOut]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

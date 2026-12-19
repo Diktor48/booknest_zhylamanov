@@ -1,13 +1,14 @@
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, HTTPException, Path, Query, Response
+from fastapi import APIRouter, Path, Query, Response
 
 from app.core.pagination import PageParams
 from app.core.responses import Page, error_response
-from app.repositories.authors import AuthorHasBooks, authors
-from app.repositories.catalog import MissingAuthor
+from app.database import DB
+from app.models import Author
 from app.schemas.authors import AuthorCreate, AuthorRead, AuthorUpdate
 from app.schemas.books import BookRead
+from app.services import catalog
 
 router = APIRouter(prefix="/authors", tags=["Authors"])
 AuthorId = Annotated[int, Path(gt=0, description="Author identifier")]
@@ -17,16 +18,13 @@ AUTHOR_LINKED = "Author still has books in the catalog"
 
 @router.get("", response_model=Page[AuthorRead], status_code=200, summary="List authors")
 def list_authors(
+    db: DB,
     pagination: PageParams,
     q: Annotated[str | None, Query(max_length=160, description="Search author names")] = None,
     sort: Annotated[Literal["id", "name"], Query(description="Sort by ID or name")] = "id",
 ) -> Page[AuthorRead]:
     """Search names case-insensitively and return the requested page."""
-    term = q.strip().casefold() if q else ""
-    matches = [author for author in authors.list_authors() if term in author.name.casefold()]
-    if sort == "name":
-        matches.sort(key=lambda author: (author.name.casefold(), author.id))
-    return pagination.slice(matches)
+    return catalog.list_authors(db, pagination, q, sort)
 
 
 @router.get(
@@ -36,18 +34,15 @@ def list_authors(
     responses={404: error_response(AUTHOR_NOT_FOUND)},
     summary="Get an author",
 )
-def get_author(id: AuthorId) -> AuthorRead:
+def get_author(db: DB, id: AuthorId) -> AuthorRead:
     """Look up one author by identifier."""
-    try:
-        return authors.get(id)
-    except MissingAuthor as error:
-        raise HTTPException(404, AUTHOR_NOT_FOUND) from error
+    return catalog.get_author(db, id)
 
 
 @router.post("", response_model=AuthorRead, status_code=201, summary="Create an author")
-def create_author(data: AuthorCreate) -> AuthorRead:
+def create_author(db: DB, data: AuthorCreate) -> AuthorRead:
     """Add an author to the catalog."""
-    return authors.create(data)
+    return catalog.save_author(db, data)
 
 
 @router.patch(
@@ -57,12 +52,9 @@ def create_author(data: AuthorCreate) -> AuthorRead:
     responses={404: error_response(AUTHOR_NOT_FOUND)},
     summary="Update an author",
 )
-def update_author(id: AuthorId, data: AuthorUpdate) -> AuthorRead:
+def update_author(db: DB, id: AuthorId, data: AuthorUpdate) -> AuthorRead:
     """Apply the supplied fields and retain the values of omitted fields."""
-    try:
-        return authors.update(id, data)
-    except MissingAuthor as error:
-        raise HTTPException(404, AUTHOR_NOT_FOUND) from error
+    return catalog.save_author(db, data, id)
 
 
 @router.delete(
@@ -72,14 +64,9 @@ def update_author(id: AuthorId, data: AuthorUpdate) -> AuthorRead:
     responses={404: error_response(AUTHOR_NOT_FOUND), 409: error_response(AUTHOR_LINKED)},
     summary="Delete an author",
 )
-def delete_author(id: AuthorId) -> None:
+def delete_author(db: DB, id: AuthorId) -> None:
     """Delete the author if the catalog has no books linked to that author."""
-    try:
-        authors.delete(id)
-    except MissingAuthor as error:
-        raise HTTPException(404, AUTHOR_NOT_FOUND) from error
-    except AuthorHasBooks as error:
-        raise HTTPException(409, AUTHOR_LINKED) from error
+    catalog.delete(db, Author, id)
 
 
 @router.get(
@@ -90,11 +77,9 @@ def delete_author(id: AuthorId) -> None:
     summary="List an author's books",
 )
 def list_author_books(
+    db: DB,
     id: AuthorId,
     pagination: PageParams,
 ) -> Page[BookRead]:
     """Return a page of books by this author, in ascending ID order."""
-    try:
-        return pagination.slice(authors.list_books(id))
-    except MissingAuthor as error:
-        raise HTTPException(404, AUTHOR_NOT_FOUND) from error
+    return catalog.list_books(db, pagination, author_id=id)

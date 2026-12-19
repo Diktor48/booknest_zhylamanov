@@ -3,7 +3,7 @@ from pydantic import BaseModel, Field
 
 from app.config import API_PREFIX, API_TITLE, API_VERSION
 from app.core.logging import RequestLoggingMiddleware
-from app.routers import authors, books
+from app.routers import authors, books, loans
 
 app = FastAPI(
     title=API_TITLE,
@@ -31,4 +31,5 @@ def health() -> HealthRead:
 
 api.include_router(books.router)
 api.include_router(authors.router)
+api.include_router(loans.router)
 app.include_router(api)

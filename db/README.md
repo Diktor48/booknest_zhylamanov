@@ -1,5 +1,9 @@
 # BookNest · лабораторная 8A (W10)
 
+Для [части 8B](../backend/README.md) используйте отдельную базу booknest_8b и Alembic.
+После upgrade head применяются только seed.sql и права из backend/grants.sql.
+Скрипты schema.sql и indexes.sql ниже относятся к самостоятельному развёртыванию 8A.
+
 PostgreSQL 17.12, локальная библиотека. [DBML](schema.dbml) · [Разбор зависимостей и аномалий](design.md)
 
 ![Схема связей](er.svg)

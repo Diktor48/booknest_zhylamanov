@@ -73,7 +73,7 @@ def update_book(db: DB, id: BookId, data: BookUpdate) -> BookRead:
     "/{id}",
     status_code=204,
     response_class=Response,
-    responses={404: error_response(BOOK_NOT_FOUND)},
+    responses={404: error_response(BOOK_NOT_FOUND), 409: error_response("Book has loan history")},
     summary="Delete a book",
 )
 def delete_book(db: DB, id: BookId) -> None:

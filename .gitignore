@@ -8,3 +8,7 @@ __pycache__/
 .pytest_cache/
 *.tmp
 .env
+
+*.dump
+.env.*
+!.env.example

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { z } from 'zod';
-import { booknest, setAccess } from '../../../api/client';
+import { booknest, setSession } from '../../../api/client';
 import { AuthContext, type CurrentUser } from './auth-context';
 
 const profile = z.object({ id: z.number(), email: z.string(), role: z.enum(['member', 'librarian']) });
@@ -8,7 +8,7 @@ const profile = z.object({ id: z.number(), email: z.string(), role: z.enum(['mem
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<CurrentUser | null>(null);
   const signOut = useCallback(() => {
-    setAccess(null);
+    setSession(null);
     setUser(null);
   }, []);
   useEffect(() => {
@@ -19,7 +19,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signIn = useCallback(async (email: string, password: string) => {
     const body = new URLSearchParams({ username: email, password });
     const result = await booknest('/auth/token', { method: 'POST', body });
-    setAccess(z.object({ access_token: z.string() }).parse(result).access_token);
+    const tokens = z.object({ access_token: z.string(), refresh_token: z.string() }).parse(result);
+    setSession({ access: tokens.access_token, refresh: tokens.refresh_token });
     try {
       setUser(profile.parse(await booknest('/auth/me')));
     } catch (error) {

@@ -85,10 +85,41 @@ export function fieldErrors(error: unknown) {
 }
 
 const backend = window.location.origin;
-let access: string | null = null;
+interface Session {
+  access: string;
+  refresh: string;
+  renewing?: Promise<void>;
+}
 
-export function setAccess(token: string | null) {
-  access = token;
+let session: Session | null = null;
+
+export function setSession(value: Session | null) {
+  session = value;
+}
+
+function expire(current: Session) {
+  if (current !== session) return;
+  setSession(null);
+  window.dispatchEvent(new Event('booknest:expired'));
+}
+
+async function renew(current: Session) {
+  try {
+    const data = await requestJson(new URL('/auth/refresh', backend), {
+      method: 'POST', redirect: 'error', credentials: 'omit',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refresh_token: current.refresh }),
+    });
+    if (!isRecord(data) || typeof data.access_token !== 'string') {
+      throw new ApiError('Недействительная сессия.', 401);
+    }
+    current.access = data.access_token;
+  } catch (error) {
+    if (error instanceof ApiError && [401, 403, 422].includes(error.status)) expire(current);
+    throw error;
+  } finally {
+    current.renewing = undefined;
+  }
 }
 
 export async function booknest(path: string, options: RequestInit = {}): Promise<unknown> {
@@ -96,17 +127,26 @@ export async function booknest(path: string, options: RequestInit = {}): Promise
   if (url.origin !== backend || !/^\/(auth|api\/v1)\//.test(url.pathname)) {
     throw new Error('Недопустимый адрес API');
   }
-  const headers = new Headers(options.headers);
-  const token = access;
-  if (token) headers.set('Authorization', 'Bearer ' + token);
-  if (typeof options.body === 'string') headers.set('Content-Type', 'application/json');
+  const current = url.pathname.startsWith('/auth/') && url.pathname !== '/auth/me' ? null : session;
+  const send = () => {
+    const headers = new Headers(options.headers);
+    if (current) headers.set('Authorization', 'Bearer ' + current.access);
+    if (typeof options.body === 'string') headers.set('Content-Type', 'application/json');
+    return requestJson(url, { ...options, headers, credentials: 'omit', redirect: 'error' });
+  };
+  const original = current?.access;
   try {
-    return await requestJson(url, { ...options, headers, credentials: 'omit', redirect: 'error' });
+    return await send();
   } catch (error) {
-    if (error instanceof ApiError && error.status === 401 && token && token === access) {
-      setAccess(null);
-      window.dispatchEvent(new Event('booknest:expired'));
+    if (!current || current !== session || !(error instanceof ApiError) || error.status !== 401) throw error;
+    // A delayed 401 may already have been handled by another request.
+    if (current.access === original) await (current.renewing ??= renew(current));
+    if (current !== session || options.signal?.aborted) throw error;
+    try {
+      return await send();
+    } catch (retryError) {
+      if (retryError instanceof ApiError && retryError.status === 401) expire(current);
+      throw retryError;
     }
-    throw error;
   }
 }

@@ -9,12 +9,14 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class SigningSettings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore", hide_input_in_errors=True)
+    access_seconds: int = Field(default=900, ge=1, le=900)
     secret_key: SecretStr = Field(min_length=32)
 
 
-_key = SigningSettings().secret_key.get_secret_value()
+_settings = SigningSettings()
+_key = _settings.secret_key.get_secret_value()
 type TokenKind = Literal["access", "refresh"]
-LIFETIME = {"access": timedelta(minutes=15), "refresh": timedelta(days=7)}
+LIFETIME = {"access": timedelta(seconds=_settings.access_seconds), "refresh": timedelta(days=7)}
 CLAIMS = {"sub", "role", "exp", "iat", "type"}
 
 

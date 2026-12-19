@@ -1,0 +1,44 @@
+BEGIN
+SQLSTATE 23505
+psql:db/verify.sql:4: ОШИБКА:  повторяющееся значение ключа нарушает ограничение уникальности "users_email_key"
+DETAIL:  Ключ "(email)=(member1@example.org)" уже существует.
+ROLLBACK
+BEGIN
+psql:db/verify.sql:8: ОШИБКА:  INSERT или UPDATE в таблице "profiles" нарушает ограничение внешнего ключа "profiles_user_fk"
+DETAIL:  Ключ (user_id)=(-1) отсутствует в таблице "users".
+SQLSTATE 23503
+ROLLBACK
+BEGIN
+psql:db/verify.sql:12: ОШИБКА:  новая строка в отношении "loans" нарушает ограничение-проверку "loans_copies_range"
+DETAIL:  Ошибочная строка содержит (7c7e6fcc-5d12-4142-863d-42f0bb2da94d, 1, 1, 2026-12-19, 2027-01-02, null, 4, null).
+SQLSTATE 23514
+ROLLBACK
+ invalid_users | invalid_profiles | invalid_loans
+---------------+------------------+---------------
+             0 |                0 |             0
+(1 row)
+
+CREATE TABLE
+BEGIN
+INSERT 0 1
+COMMIT
+   value
+-----------
+ committed
+(1 row)
+
+BEGIN
+INSERT 0 1
+   value
+-----------
+ committed
+ pending
+(2 rows)
+
+ROLLBACK
+   value
+-----------
+ committed
+(1 row)
+
+DROP TABLE

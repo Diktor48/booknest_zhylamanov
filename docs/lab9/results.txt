@@ -1,0 +1,74 @@
+POST /auth/register 422
+POST /auth/register 422
+POST /auth/register 201
+POST /auth/register 409
+POST /auth/token 401
+POST /auth/token 401
+POST /auth/token 401
+POST /auth/token 200
+GET /auth/me 200
+GET /auth/me 401
+POST /auth/refresh 200
+POST /auth/refresh 401
+GET /auth/me 401
+GET /auth/me 401
+GET /auth/me 200
+GET /api/v1/loans 200
+guest
+GET /api/v1/books 200
+POST /api/v1/authors 401
+PATCH /api/v1/authors/99999 401
+DELETE /api/v1/authors/99999 401
+POST /api/v1/books 401
+PATCH /api/v1/books/99999 401
+DELETE /api/v1/books/99999 401
+POST /api/v1/loans 401
+GET /api/v1/loans 401
+GET /api/v1/loans/7c78bf6f-9090-41d1-b520-ba16b14ead86 401
+POST /api/v1/loans/7c78bf6f-9090-41d1-b520-ba16b14ead86/return 401
+member
+GET /api/v1/books 200
+POST /api/v1/authors 403
+PATCH /api/v1/authors/99999 403
+DELETE /api/v1/authors/99999 403
+POST /api/v1/books 403
+PATCH /api/v1/books/99999 403
+DELETE /api/v1/books/99999 403
+POST /api/v1/loans 201
+GET /api/v1/loans 200
+GET /api/v1/loans/7c78bf6f-9090-41d1-b520-ba16b14ead86 404
+POST /api/v1/loans/7c78bf6f-9090-41d1-b520-ba16b14ead86/return 404
+GET /api/v1/loans/dc20efd0-3ae2-4bf5-8f54-410fa5c9e0c1 200
+GET /api/v1/books/6 200
+POST /api/v1/loans/dc20efd0-3ae2-4bf5-8f54-410fa5c9e0c1/return 200
+POST /api/v1/loans/dc20efd0-3ae2-4bf5-8f54-410fa5c9e0c1/return 409
+GET /api/v1/books/6 200
+librarian
+GET /api/v1/books 200
+POST /api/v1/authors 201
+PATCH /api/v1/authors/9 200
+DELETE /api/v1/authors/9 204
+POST /api/v1/books 201
+PATCH /api/v1/books/34 200
+DELETE /api/v1/books/34 204
+POST /api/v1/loans 201
+GET /api/v1/loans 200
+GET /api/v1/loans/7c78bf6f-9090-41d1-b520-ba16b14ead86 200
+GET /api/v1/loans/cb3b381a-949a-49db-acd3-9b815cef3c39 200
+GET /api/v1/books/6 200
+POST /api/v1/loans/cb3b381a-949a-49db-acd3-9b815cef3c39/return 200
+POST /api/v1/loans/cb3b381a-949a-49db-acd3-9b815cef3c39/return 409
+GET /api/v1/books/6 200
+FOR UPDATE waiters: 2
+Concurrent issue: 201 + 409, one active loan
+POST /api/v1/loans/63b1fa8f-4365-4abd-8008-81dab62a53da/return 200
+POST /auth/token 200
+GET /auth/me 200
+GET /auth/me 401
+POST /auth/refresh 401
+GET /auth/me 401
+POST /auth/refresh 401
+OPTIONS http://localhost:5173 200
+OPTIONS http://127.0.0.1:5173 200
+OPTIONS https://invalid.example 400
+Parameter binding, error and log checks OK

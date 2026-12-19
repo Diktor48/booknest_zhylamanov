@@ -8,7 +8,7 @@ from app.schemas.common import ApiModel
 
 
 class LoanCreate(ApiModel):
-    user_id: int = Field(gt=0)
+    user_id: int | None = Field(default=None, gt=0)
     book_id: int = Field(gt=0)
     issued_at: date = Field(default_factory=date.today)
     due_date: date
@@ -23,5 +23,6 @@ class LoanCreate(ApiModel):
 
 
 class LoanRead(LoanCreate):
+    user_id: int
     id: UUID
     returned_at: date | None

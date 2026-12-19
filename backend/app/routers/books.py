@@ -1,10 +1,11 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Path, Query, Response
+from fastapi import APIRouter, Depends, Path, Query, Response
 
 from app.core.pagination import PageParams
 from app.core.responses import Page, error_response
 from app.database import DB
+from app.dependencies import librarian
 from app.models import Book
 from app.schemas.books import BookCreate, BookRead, BookUpdate, Genre
 from app.services import catalog
@@ -47,6 +48,7 @@ def get_book(db: DB, id: BookId) -> BookRead:
 
 @router.post(
     "",
+    dependencies=[Depends(librarian)],
     response_model=BookRead,
     status_code=201,
     responses={409: error_response(ISBN_CONFLICT)},
@@ -59,6 +61,7 @@ def create_book(db: DB, data: BookCreate) -> BookRead:
 
 @router.patch(
     "/{id}",
+    dependencies=[Depends(librarian)],
     response_model=BookRead,
     status_code=200,
     responses={404: error_response(BOOK_NOT_FOUND), 409: error_response(ISBN_CONFLICT)},
@@ -71,6 +74,7 @@ def update_book(db: DB, id: BookId, data: BookUpdate) -> BookRead:
 
 @router.delete(
     "/{id}",
+    dependencies=[Depends(librarian)],
     status_code=204,
     response_class=Response,
     responses={404: error_response(BOOK_NOT_FOUND), 409: error_response("Book has loan history")},

@@ -21,7 +21,7 @@ def unknown_author():
 @contextmanager
 def transaction(db, *, deleting=False):
     try:
-        with db.begin():
+        with db.get_transaction() or db.begin():
             yield
     except IntegrityError as exc:
         name = exc.orig.diag.constraint_name

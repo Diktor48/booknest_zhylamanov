@@ -1,10 +1,11 @@
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Path, Query, Response
+from fastapi import APIRouter, Depends, Path, Query, Response
 
 from app.core.pagination import PageParams
 from app.core.responses import Page, error_response
 from app.database import DB
+from app.dependencies import librarian
 from app.models import Author
 from app.schemas.authors import AuthorCreate, AuthorRead, AuthorUpdate
 from app.schemas.books import BookRead
@@ -39,7 +40,13 @@ def get_author(db: DB, id: AuthorId) -> AuthorRead:
     return catalog.get_author(db, id)
 
 
-@router.post("", response_model=AuthorRead, status_code=201, summary="Create an author")
+@router.post(
+    "",
+    dependencies=[Depends(librarian)],
+    response_model=AuthorRead,
+    status_code=201,
+    summary="Create an author",
+)
 def create_author(db: DB, data: AuthorCreate) -> AuthorRead:
     """Add an author to the catalog."""
     return catalog.save_author(db, data)
@@ -47,6 +54,7 @@ def create_author(db: DB, data: AuthorCreate) -> AuthorRead:
 
 @router.patch(
     "/{id}",
+    dependencies=[Depends(librarian)],
     response_model=AuthorRead,
     status_code=200,
     responses={404: error_response(AUTHOR_NOT_FOUND)},
@@ -59,6 +67,7 @@ def update_author(db: DB, id: AuthorId, data: AuthorUpdate) -> AuthorRead:
 
 @router.delete(
     "/{id}",
+    dependencies=[Depends(librarian)],
     status_code=204,
     response_class=Response,
     responses={404: error_response(AUTHOR_NOT_FOUND), 409: error_response(AUTHOR_LINKED)},

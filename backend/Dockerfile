@@ -9,6 +9,6 @@ WORKDIR /app
 COPY --from=build /install/ /usr/local/
 COPY app app
 COPY migrations migrations
-COPY alembic.ini .
+COPY alembic.ini start.py grants9.sql .
 USER 10001:10001
 CMD ["uvicorn","app.main:app","--host","0.0.0.0","--port","8000"]

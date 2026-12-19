@@ -3,6 +3,8 @@
 !app/
 !migrations/
 !alembic.ini
+!start.py
+!grants9.sql
 **/__pycache__
 **/.env*
 **/*.pem

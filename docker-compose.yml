@@ -15,6 +15,9 @@ services:
 
   api:
     build: ./backend
+    command: ["python", "start.py"]
+    volumes:
+      - ./db/seed.sql:/app/seed.sql:ro
     restart: unless-stopped
     depends_on:
       db:
@@ -23,6 +26,8 @@ services:
       DATABASE_URL: postgresql+psycopg://postgres@db/booknest_11
       PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
       SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY}
+      API_PASSWORD: ${API_PASSWORD:?Set API_PASSWORD}
+      LIBRARIAN_PASSWORD: ${LIBRARIAN_PASSWORD:?Set LIBRARIAN_PASSWORD}
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
       interval: 5s

@@ -1,6 +1,74 @@
-# BookNest · ЛР 10 (W13)
+# BookNest · ЛР 11 (W14)
 
 Веб-библиотека с каталогом, поиском по названию, автору и ISBN, списком желаемого, учётом выдач и возвратов. Гость просматривает каталог. Читатель регистрируется, берёт и возвращает книги. Библиотекарь управляет авторами и изданиями и видит все выдачи.
+
+## Запуск в Docker
+
+Нужны Docker Engine с Linux-контейнерами и Compose v2 или новее
+(проверено на Engine 29.10.2 и Compose 5.8.1). На Windows подойдёт Docker Desktop с WSL.
+В корне свежего клона выполните `Copy-Item .env.example .env` в PowerShell
+или `cp .env.example .env` в Linux. Существующий файл дополните вручную.
+
+| Переменная | Назначение |
+| --- | --- |
+| WEB_PORT | Порт на 127.0.0.1, по умолчанию 8080 |
+| POSTGRES_PASSWORD | Пароль postgres для инициализации и Alembic |
+| API_PASSWORD | Пароль ограниченной роли bn_api |
+| SECRET_KEY | Ключ JWT длиной от 32 символов |
+| LIBRARIAN_PASSWORD | Начальный пароль member9@example.org, минимум 8 символов с буквами и цифрами, до 72 байт |
+| BACKEND_URL, FRONTEND_URL | Адреса для обычного запуска Vite без Docker, оставьте значения примера |
+
+Заполните четыре секретных поля разными случайными значениями. Например, для каждого
+выполните `openssl rand -hex 32` и добавьте к паролю библиотекаря букву и цифру.
+Храните их только локально. Изменение паролей в файле не меняет учётные записи в готовом томе.
+
+```sh
+docker compose up -d --build
+docker compose ps
+docker compose logs -f api
+```
+
+После трёх статусов healthy откройте [каталог](http://127.0.0.1:8080/books)
+или [Swagger UI](http://127.0.0.1:8080/docs). При смене WEB_PORT замените порт в ссылках.
+Для загрузки ресурсов Swagger нужен интернет.
+
+В сети Compose только web публикует порт. Nginx отдаёт React и проксирует
+`/api/` и `/auth/` в api:8000. FastAPI использует db:5432 (PostgreSQL 17).
+При первом запуске API применяет Alembic до 0002, загружает db/seed.sql,
+обновляет схему до head и активирует библиотекаря. После подготовки Uvicorn
+работает с правами bn_api. Ошибка подготовки прерывает запуск.
+
+```sh
+docker compose exec db psql -U postgres -d booknest_11
+docker compose exec api alembic current
+docker compose down
+docker compose up -d
+```
+
+Выйдите из psql командой `\q`. Обычный `down` сохраняет именованный том pgdata.
+**Команда `docker compose down -v` удаляет том со всеми данными проекта.**
+
+### Проверка
+
+Локально выполните `npm ci`, `npm run lint`, `npm test`, `npm run build`.
+В backend с настроенным окружением ЛР 10 и отдельной тестовой БД выполните
+`ruff check .`, `ruff format --check .` и `pytest -q`.
+GitHub Actions выполняет эти проверки для каждого PR и вручную через Run workflow.
+Для Pytest создаётся отдельный PostgreSQL 17 с миграциями и тестовыми аккаунтами.
+
+Для сквозной проверки в отдельной сессии PowerShell с Python-зависимостями backend
+используйте новое имя проекта с пустым томом. Тест создаёт пользователя и книгу.
+
+```powershell
+$env:WEB_PORT = '18080'
+docker compose -p bn11check up -d --build --wait
+python backend/check_docker.py
+docker compose -p bn11check down
+docker compose -p bn11check up -d --wait
+python backend/check_docker.py --restart
+docker compose -p bn11check down
+Remove-Item Env:WEB_PORT
+```
 
 ## Стек и архитектура
 

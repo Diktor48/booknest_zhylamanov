@@ -2,21 +2,15 @@
 
 from getpass import getpass
 
-import bcrypt
 import psycopg
+
+from app.core.security import hash_password
 
 
 def provision(conn, passwords):
     for email, role in [("member1@example.org", "member"), ("member9@example.org", "librarian")]:
         password = passwords[email]
-        if not (
-            len(password) >= 8
-            and len(password.encode()) <= 72
-            and any(c.isalpha() for c in password)
-            and any(c.isdigit() for c in password)
-        ):
-            raise ValueError("Use letters and digits, at least 8 characters, at most 72 bytes")
-        digest = bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
+        digest = hash_password(password)
         if (
             conn.execute(
                 "UPDATE users SET password_hash=%s,is_active=true WHERE email=%s AND role=%s",

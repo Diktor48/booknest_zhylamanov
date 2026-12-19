@@ -30,7 +30,7 @@ class RequestLoggingMiddleware:
             logger.info(
                 "%s %s %d %.2f ms",
                 scope["method"],
-                scope["path"],
+                getattr(scope.get("route"), "path", "<unmatched>"),
                 status,
                 (perf_counter() - started_at) * 1000,
             )

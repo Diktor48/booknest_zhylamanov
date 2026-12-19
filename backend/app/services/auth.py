@@ -33,7 +33,7 @@ def register(db, data):
 
 
 def login(db, email, password):
-    user = users.by_email(db, email.strip())
+    user = users.by_email(db, email.strip()) if "\x00" not in email else None
     digest = user.password_hash if user and user.password_hash else _dummy
     valid = verify_password(password, digest)
     if not valid or not user or not user.is_active:

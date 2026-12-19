@@ -65,7 +65,7 @@ export function errorMessage(error: unknown): string {
   return 'Не удалось загрузить данные. Попробуйте ещё раз.';
 }
 
-const backend = new URL(import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000');
+const backend = window.location.origin;
 let access: string | null = null;
 
 export function setAccess(token: string | null) {
@@ -74,7 +74,7 @@ export function setAccess(token: string | null) {
 
 export async function booknest(path: string, options: RequestInit = {}): Promise<unknown> {
   const url = new URL(path, backend);
-  if (url.origin !== backend.origin || !/^\/(auth|api\/v1)\//.test(url.pathname)) {
+  if (url.origin !== backend || !/^\/(auth|api\/v1)\//.test(url.pathname)) {
     throw new Error('Недопустимый адрес API');
   }
   const headers = new Headers(options.headers);

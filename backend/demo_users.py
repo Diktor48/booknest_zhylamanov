@@ -1,10 +1,10 @@
-"""Set credentials only for the two pre-existing lab fixtures."""
-
 import argparse
 import warnings
 from getpass import GetPassWarning, getpass
 
 import psycopg
+from dotenv import dotenv_values
+from sqlalchemy.engine import make_url
 
 from app.core.security import hash_password
 
@@ -26,11 +26,15 @@ def provision(conn, passwords):
 if __name__ == "__main__":
     warnings.simplefilter("error", GetPassWarning)
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--test", action="store_true", help="Use booknest_9_test")
-    database = "booknest_9_test" if parser.parse_args().test else "booknest_9"
+    parser.add_argument("--test", action="store_true", help="Use the isolated test database")
+    key = "TEST_DATABASE_URL" if parser.parse_args().test else "DATABASE_URL"
+    url = make_url(dotenv_values(".env")[key])
+    if not url.database.startswith("booknest_10"):
+        raise RuntimeError("Use a lab 10 database")
     with psycopg.connect(
-        host="localhost",
-        dbname=database,
+        host=url.host,
+        port=url.port,
+        dbname=url.database,
         user="postgres",
         password=getpass("PostgreSQL postgres: "),
     ) as conn:

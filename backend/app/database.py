@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session, sessionmaker
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore", hide_input_in_errors=True)
     database_url: SecretStr
-    cors_origins: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173"]
+    cors_origins: list[str] = []
 
     @field_validator("cors_origins")
     @classmethod

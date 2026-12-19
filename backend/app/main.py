@@ -1,9 +1,11 @@
 from fastapi import APIRouter, FastAPI
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from app.config import API_PREFIX, API_TITLE, API_VERSION
 from app.core.logging import RequestLoggingMiddleware
-from app.routers import authors, books, loans
+from app.routers import auth, authors, books, loans
 
 app = FastAPI(
     title=API_TITLE,
@@ -33,3 +35,17 @@ api.include_router(books.router)
 api.include_router(authors.router)
 api.include_router(loans.router)
 app.include_router(api)
+app.include_router(auth.router)
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error(request, exc):
+    # Never echo request bodies, rejected passwords or token values.
+    return JSONResponse(
+        status_code=422,
+        content={
+            "detail": [
+                {"loc": e["loc"], "msg": "Invalid input", "type": e["type"]} for e in exc.errors()
+            ]
+        },
+    )

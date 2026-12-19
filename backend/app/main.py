@@ -1,16 +1,18 @@
 from fastapi import APIRouter, FastAPI
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.exc import SQLAlchemyError
+from starlette.exceptions import HTTPException
 
 from app.config import API_PREFIX, API_TITLE, API_VERSION
 from app.core.logging import RequestLoggingMiddleware
+from app.core.responses import ErrorDetail, failure
 from app.database import settings
 from app.routers import auth, authors, books, loans
 
 app = FastAPI(
+    responses={422: {"model": ErrorDetail}, 500: {"model": ErrorDetail}},
     title=API_TITLE,
     version=API_VERSION,
     description="Browse and manage the BookNest catalog of books and authors.",
@@ -20,13 +22,14 @@ app = FastAPI(
         {"name": "Authors", "description": "Author and bibliography operations"},
     ],
 )
-app.add_middleware(RequestLoggingMiddleware)
 app.add_middleware(
     CORSMiddleware,
+    expose_headers=["X-Request-ID"],
     allow_origins=settings.cors_origins,
     allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
     allow_headers=["Authorization", "Content-Type"],
 )
+app.add_middleware(RequestLoggingMiddleware)
 api = APIRouter(prefix=API_PREFIX)
 
 
@@ -47,19 +50,16 @@ app.include_router(api)
 app.include_router(auth.router)
 
 
+@app.exception_handler(HTTPException)
+async def http_error(request, exc):
+    return failure(request.scope, exc.status_code, exc.detail, exc.headers)
+
+
 @app.exception_handler(RequestValidationError)
 async def validation_error(request, exc):
-    # Never echo request bodies, rejected passwords or token values.
-    return JSONResponse(
-        status_code=422,
-        content={
-            "detail": [
-                {"loc": e["loc"], "msg": "Invalid input", "type": e["type"]} for e in exc.errors()
-            ]
-        },
-    )
+    return failure(request.scope, 422, exc.errors())
 
 
 @app.exception_handler(SQLAlchemyError)
 async def database_error(request, exc):
-    return JSONResponse(status_code=500, content={"detail": "Database operation failed"})
+    return failure(request.scope, 500)

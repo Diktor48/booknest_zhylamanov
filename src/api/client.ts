@@ -8,13 +8,17 @@ export class ApiError extends Error {
   status: number;
   kind: ErrorKind;
   detail: unknown;
+  code: string;
+  requestId?: string;
 
-  constructor(message: string, status = 0, kind: ErrorKind = 'http', detail?: unknown) {
+  constructor(message: string, status = 0, kind: ErrorKind = 'http', detail?: unknown, code = 'HTTP_ERROR', requestId?: string) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
     this.kind = kind;
     this.detail = detail;
+    this.code = code;
+    this.requestId = requestId;
   }
 }
 
@@ -36,8 +40,13 @@ export async function requestJson(url: URL, options: RequestInit = {}): Promise<
     const response = await fetch(url, { ...options, signal: controller.signal });
     if (!response.ok) {
       const body: unknown = await response.json().catch(() => null);
-      throw new ApiError(`HTTP ${response.status}`, response.status, 'http', isRecord(body) ? body.detail : undefined);
+      const info = isRecord(body) ? body : {};
+      throw new ApiError(typeof info.message === 'string' ? info.message : 'Ошибка сервера',
+        response.status, 'http', info.details ?? info.detail,
+        typeof info.code === 'string' ? info.code : 'HTTP_ERROR',
+        response.headers.get('X-Request-ID') ?? undefined);
     }
+    if (response.status === 204) return null;
     const data: unknown = await response.json();
     return data;
   } catch (error) {
@@ -53,16 +62,26 @@ export async function requestJson(url: URL, options: RequestInit = {}): Promise<
 }
 
 export function errorMessage(error: unknown): string {
-  if (!(error instanceof ApiError)) return 'Не удалось загрузить данные. Попробуйте ещё раз.';
-  if (error.kind === 'network') return navigator.onLine === false
-    ? 'Нет подключения к интернету. Проверьте сеть и нажмите «Повторить».'
-    : 'Не удалось связаться с Open Library. Проверьте подключение и повторите запрос.';
-  if (error.kind === 'timeout' || error.kind === 'format') return error.message;
-  if (error.status === 404) return 'Книга или запрошенный ресурс не найдены (404).';
-  if (error.status === 429) return 'Слишком много запросов (429). Подождите немного и повторите.';
-  if (error.status >= 500) return `Ошибка сервера Open Library (${error.status}). Попробуйте позже.`;
-  if (error.status >= 400) return `Open Library отклонила запрос (${error.status}). Измените запрос или повторите.`;
-  return 'Не удалось загрузить данные. Попробуйте ещё раз.';
+  if (!(error instanceof ApiError)) return 'Не удалось прочитать данные. Повторите попытку.';
+  if (error.kind === 'timeout') return error.message;
+  if (!error.status || error.status >= 500) return 'Сервер BookNest недоступен. Повторите попытку.';
+  const messages: Record<number, string> = {
+    401: 'Войдите снова.', 403: 'Недостаточно прав.', 404: 'Запись не найдена.',
+    409: 'Операция невозможна. Проверьте актуальность данных.', 422: 'Проверьте введённые данные.',
+  };
+  return messages[error.status] ?? 'Не удалось выполнить запрос.';
+}
+
+export function fieldErrors(error: unknown) {
+  const result = new Map<string, string>();
+  if (error instanceof ApiError && Array.isArray(error.detail)) {
+    for (const entry of error.detail as unknown[]) {
+      if (!isRecord(entry) || !Array.isArray(entry.loc)) continue;
+      const field: unknown = entry.loc.at(-1);
+      if (typeof field === 'string') result.set(field, 'Проверьте значение поля.');
+    }
+  }
+  return result;
 }
 
 const backend = window.location.origin;

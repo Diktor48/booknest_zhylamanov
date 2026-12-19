@@ -2,7 +2,7 @@ import { Link, Navigate, useLocation } from 'react-router';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { ApiError, booknest } from '../../api/client';
+import { ApiError, booknest, fieldErrors, errorMessage } from '../../api/client';
 import { useAuth } from '../../features/auth/model/auth-context';
 import { Button } from '../../shared/ui/Button';
 
@@ -30,9 +30,12 @@ export function LoginPage({ signup = false }: { signup?: boolean }) {
       await signIn(values.email, values.password);
     } catch (error) {
       const code = error instanceof ApiError ? error.status : 0;
+      for (const [field, message] of fieldErrors(error)) {
+        if (field === 'email' || field === 'password') setError(field, { message });
+      }
       const message = code === 409 ? 'Этот email уже зарегистрирован.'
         : code === 401 ? 'Неверный email или пароль.'
-        : code === 422 ? 'Проверьте email и пароль.' : 'Не удалось связаться с BookNest. Повторите попытку.';
+        : code === 422 ? 'Проверьте email и пароль.' : errorMessage(error);
       setError('root', { message });
     }
   });

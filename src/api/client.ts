@@ -21,7 +21,7 @@ export class ApiError extends Error {
   }
 }
 
-export async function requestJson(url: URL, options: RequestInit = {}): Promise<unknown> {
+async function requestJson(url: URL, options: RequestInit = {}): Promise<unknown> {
   const { signal } = options;
   const controller = new AbortController();
   const cancel = () => controller.abort();

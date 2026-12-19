@@ -1,3 +1,4 @@
+import { useAuth } from '../../features/auth/model/auth-context';
 import { ApiError } from '../../api/client';
 import { useBookDetails } from '../../features/books/model/useBookDetails';
 import type { Book } from '../../shared/model/books';
@@ -11,6 +12,7 @@ import { NotFoundPage } from '../not-found/NotFoundPage';
 interface BookDetailsProps { wishlist: Book[]; onToggle: (book: Book) => void }
 
 export function BookDetails({ wishlist, onToggle }: BookDetailsProps) {
+  const { user } = useAuth();
   const { bookId: id } = useParams();
   const { request, retry } = useBookDetails(id ?? null);
   if (request.status === 'empty' ||
@@ -44,7 +46,8 @@ export function BookDetails({ wishlist, onToggle }: BookDetailsProps) {
             <dt className="specs__term">Жанры</dt><dd className="specs__value">{book.subjects.join(', ') || 'Не указаны'}</dd>
           </dl>
           <Button className="book-card__wish" aria-pressed={selected} onClick={() => onToggle(book)}>{selected ? 'В моём списке' : 'Хочу прочитать'}</Button>
-          <p><Link to={`/books/new?bookId=${book.id}`}>Учебная форма выдачи</Link></p>
+          {book.available && <p><Link to={`/loans/new?bookId=${book.id}`}>Оформить выдачу</Link></p>}
+          {user?.role === 'librarian' && <p><Link to={`/books/${book.id}/edit`}>Редактировать книгу</Link></p>}
         </section>
         <section className="book__description" aria-labelledby="desc-title">
           <h2 className="section-title" id="desc-title">Описание</h2>

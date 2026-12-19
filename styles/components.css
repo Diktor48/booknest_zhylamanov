@@ -538,3 +538,12 @@
   overflow-wrap: anywhere;
 }
 .desk-row p, .auth-card small { color: var(--muted); font-size: var(--fs-sm); }
+
+.form__group.editor-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: var(--sp-4);
+}
+.editor-grid .form__field { min-width: 0; }
+.editor-grid select { width: 100%; }
+.desk-row strong { display: block; }

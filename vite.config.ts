@@ -1,6 +1,5 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv } from 'vite'
-import { mockLoans } from './mock/loans.ts'
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), ['BACKEND_URL', 'FRONTEND_URL'])
@@ -9,7 +8,7 @@ export default defineConfig(({ mode }) => {
   const target = new URL(env.BACKEND_URL).origin
   const proxy = { '/api': target, '/auth': target }
   return {
-    plugins: [react(), mockLoans()],
+    plugins: [react()],
     server: { host: frontend.hostname, port: Number(frontend.port), strictPort: true, proxy },
     preview: { proxy },
   }

@@ -104,7 +104,9 @@ class User(Base):
     __tablename__ = "users"
     id: Mapped[int] = mapped_column(Identity(always=True), primary_key=True)
     email: Mapped[str] = mapped_column(Text, unique=True)
-    role: Mapped[str] = mapped_column(Text, server_default=text("'reader'"))
+    password_hash: Mapped[str | None] = mapped_column(Text)
+    is_active: Mapped[bool] = mapped_column(server_default=text("false"))
+    role: Mapped[str] = mapped_column(Text, server_default=text("'member'"))
     profile: Mapped[Profile | None] = relationship(back_populates="user", passive_deletes="all")
     loans: Mapped[list[Loan]] = relationship(back_populates="user", passive_deletes="all")
     __table_args__ = (
@@ -112,7 +114,8 @@ class User(Base):
             "email = lower(email) AND email ~ '^[^@[:space:]]+@[^@[:space:]]+[.][^@[:space:]]+$'",
             name="users_email_canonical",
         ),
-        CheckConstraint("role IN ('reader', 'librarian', 'admin')", name="users_role_allowed"),
+        CheckConstraint("NOT is_active OR password_hash IS NOT NULL", name="users_active_hash"),
+        CheckConstraint("role IN ('member', 'librarian')", name="users_role_allowed"),
     )
 
 

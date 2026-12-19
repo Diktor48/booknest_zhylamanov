@@ -1,0 +1,229 @@
+Page 1, size 5 | SQL statements: 66
+
+SELECT books.id, books.author_id, books.title, books.isbn, books.year, books.rating, books.description,
+books.total_copies, books.enabled FROM books ORDER BY books.id
+
+SELECT book_genres.book_id AS book_genres_book_id, book_genres.genre_id AS book_genres_genre_id,
+book_genres.is_primary AS book_genres_is_primary FROM book_genres WHERE %(param_1)s::INTEGER =
+book_genres.book_id
+
+SELECT genres.id AS genres_id, genres.code AS genres_code, genres.name AS genres_name FROM genres WHERE
+genres.id = %(pk_1)s::INTEGER
+
+SELECT (SELECT coalesce(sum(loans.copies), %(coalesce_2)s::INTEGER) AS coalesce_1 FROM loans WHERE
+loans.book_id = %(book_id_1)s::INTEGER AND loans.returned_at IS NULL) AS anon_1
+
+SELECT book_genres.book_id AS book_genres_book_id, book_genres.genre_id AS book_genres_genre_id,
+book_genres.is_primary AS book_genres_is_primary FROM book_genres WHERE %(param_1)s::INTEGER =
+book_genres.book_id
+
+SELECT (SELECT coalesce(sum(loans.copies), %(coalesce_2)s::INTEGER) AS coalesce_1 FROM loans WHERE
+loans.book_id = %(book_id_1)s::INTEGER AND loans.returned_at IS NULL) AS anon_1
+
+SELECT book_genres.book_id AS book_genres_book_id, book_genres.genre_id AS book_genres_genre_id,
+book_genres.is_primary AS book_genres_is_primary FROM book_genres WHERE %(param_1)s::INTEGER =
+book_genres.book_id
+
+SELECT (SELECT coalesce(sum(loans.copies), %(coalesce_2)s::INTEGER) AS coalesce_1 FROM loans WHERE
+loans.book_id = %(book_id_1)s::INTEGER AND loans.returned_at IS NULL) AS anon_1
+
+SELECT book_genres.book_id AS book_genres_book_id, book_genres.genre_id AS book_genres_genre_id,
+book_genres.is_primary AS book_genres_is_primary FROM book_genres WHERE %(param_1)s::INTEGER =
+book_genres.book_id
+
+SELECT (SELECT coalesce(sum(loans.copies), %(coalesce_2)s::INTEGER) AS coalesce_1 FROM loans WHERE
+loans.book_id = %(book_id_1)s::INTEGER AND loans.returned_at IS NULL) AS anon_1
+
+SELECT book_genres.book_id AS book_genres_book_id, book_genres.genre_id AS book_genres_genre_id,
+book_genres.is_primary AS book_genres_is_primary FROM book_genres WHERE %(param_1)s::INTEGER =
+book_genres.book_id
+
+SELECT (SELECT coalesce(sum(loans.copies), %(coalesce_2)s::INTEGER) AS coalesce_1 FROM loans WHERE
+loans.book_id = %(book_id_1)s::INTEGER AND loans.returned_at IS NULL) AS anon_1
+
+SELECT book_genres.book_id AS book_genres_book_id, book_genres.genre_id AS book_genres_genre_id,
+book_genres.is_primary AS book_genres_is_primary FROM book_genres WHERE %(param_1)s::INTEGER =
+book_genres.book_id
+
+SELECT genres.id AS genres_id, genres.code AS genres_code, genres.name AS genres_name FROM genres WHERE
+genres.id = %(pk_1)s::INTEGER
+
+SELECT (SELECT coalesce(sum(loans.copies), %(coalesce_2)s::INTEGER) AS coalesce_1 FROM loans WHERE
+loans.book_id = %(book_id_1)s::INTEGER AND loans.returned_at IS NULL) AS anon_1
+
+SELECT book_genres.book_id AS book_genres_book_id, book_genres.genre_id AS book_genres_genre_id,
+book_genres.is_primary AS book_genres_is_primary FROM book_genres WHERE %(param_1)s::INTEGER =
+book_genres.book_id
+
+SELECT genres.id AS genres_id, genres.code AS genres_code, genres.name AS genres_name FROM genres WHERE
+genres.id = %(pk_1)s::INTEGER
+
+SELECT (SELECT coalesce(sum(loans.copies), %(coalesce_2)s::INTEGER) AS coalesce_1 FROM loans WHERE
+loans.book_id = %(book_id_1)s::INTEGER AND loans.returned_at IS NULL) AS anon_1
+
+SELECT book_genres.book_id AS book_genres_book_id, book_genres.genre_id AS book_genres_genre_id,
+book_genres.is_primary AS book_genres_is_primary FROM book_genres WHERE %(param_1)s::INTEGER =
+book_genres.book_id
+
+SELECT (SELECT coalesce(sum(loans.copies), %(coalesce_2)s::INTEGER) AS coalesce_1 FROM loans WHERE
+loans.book_id = %(book_id_1)s::INTEGER AND loans.returned_at IS NULL) AS anon_1
+
+SELECT book_genres.book_id AS book_genres_book_id, book_genres.genre_id AS book_genres_genre_id,
+book_genres.is_primary AS book_genres_is_primary FROM book_genres WHERE %(param_1)s::INTEGER =
+book_genres.book_id
+
+SELECT (SELECT coalesce(sum(loans.copies), %(coalesce_2)s::INTEGER) AS coalesce_1 FROM loans WHERE
+loans.book_id = %(book_id_1)s::INTEGER AND loans.returned_at IS NULL) AS anon_1
+
+SELECT book_genres.book_id AS book_genres_book_id, book_genres.genre_id AS book_genres_genre_id,
+book_genres.is_primary AS book_genres_is_primary FROM book_genres WHERE %(param_1)s::INTEGER =
+book_genres.book_id
+
+SELECT (SELECT coalesce(sum(loans.copies), %(coalesce_2)s::INTEGER) AS coalesce_1 FROM loans WHERE
+loans.book_id = %(book_id_1)s::INTEGER AND loans.returned_at IS NULL) AS anon_1
+
+SELECT book_genres.book_id AS book_genres_book_id, book_genres.genre_id AS book_genres_genre_id,
+book_genres.is_primary AS book_genres_is_primary FROM book_genres WHERE %(param_1)s::INTEGER =
+book_genres.book_id
+
+SELECT (SELECT coalesce(sum(loans.copies), %(coalesce_2)s::INTEGER) AS coalesce_1 FROM loans WHERE
+loans.book_id = %(book_id_1)s::INTEGER AND loans.returned_at IS NULL) AS anon_1
+
+SELECT book_genres.book_id AS book_genres_book_id, book_genres.genre_id AS book_genres_genre_id,
+book_genres.is_primary AS book_genres_is_primary FROM book_genres WHERE %(param_1)s::INTEGER =
+book_genres.book_id
+
+SELECT (SELECT coalesce(sum(loans.copies), %(coalesce_2)s::INTEGER) AS coalesce_1 FROM loans WHERE
+loans.book_id = %(book_id_1)s::INTEGER AND loans.returned_at IS NULL) AS anon_1
+
+SELECT book_genres.book_id AS book_genres_book_id, book_genres.genre_id AS book_genres_genre_id,
+book_genres.is_primary AS book_genres_is_primary FROM book_genres WHERE %(param_1)s::INTEGER =
+book_genres.book_id
+
+SELECT genres.id AS genres_id, genres.code AS genres_code, genres.name AS genres_name FROM genres WHERE
+genres.id = %(pk_1)s::INTEGER
+
+SELECT (SELECT coalesce(sum(loans.copies), %(coalesce_2)s::INTEGER) AS coalesce_1 FROM loans WHERE
+loans.book_id = %(book_id_1)s::INTEGER AND loans.returned_at IS NULL) AS anon_1
+
+SELECT book_genres.book_id AS book_genres_book_id, book_genres.genre_id AS book_genres_genre_id,
+book_genres.is_primary AS book_genres_is_primary FROM book_genres WHERE %(param_1)s::INTEGER =
+book_genres.book_id
+
+SELECT (SELECT coalesce(sum(loans.copies), %(coalesce_2)s::INTEGER) AS coalesce_1 FROM loans WHERE
+loans.book_id = %(book_id_1)s::INTEGER AND loans.returned_at IS NULL) AS anon_1
+
+SELECT book_genres.book_id AS book_genres_book_id, book_genres.genre_id AS book_genres_genre_id,
+book_genres.is_primary AS book_genres_is_primary FROM book_genres WHERE %(param_1)s::INTEGER =
+book_genres.book_id
+
+SELECT (SELECT coalesce(sum(loans.copies), %(coalesce_2)s::INTEGER) AS coalesce_1 FROM loans WHERE
+loans.book_id = %(book_id_1)s::INTEGER AND loans.returned_at IS NULL) AS anon_1
+
+SELECT book_genres.book_id AS book_genres_book_id, book_genres.genre_id AS book_genres_genre_id,
+book_genres.is_primary AS book_genres_is_primary FROM book_genres WHERE %(param_1)s::INTEGER =
+book_genres.book_id
+
+SELECT (SELECT coalesce(sum(loans.copies), %(coalesce_2)s::INTEGER) AS coalesce_1 FROM loans WHERE
+loans.book_id = %(book_id_1)s::INTEGER AND loans.returned_at IS NULL) AS anon_1
+
+SELECT book_genres.book_id AS book_genres_book_id, book_genres.genre_id AS book_genres_genre_id,
+book_genres.is_primary AS book_genres_is_primary FROM book_genres WHERE %(param_1)s::INTEGER =
+book_genres.book_id
+
+SELECT (SELECT coalesce(sum(loans.copies), %(coalesce_2)s::INTEGER) AS coalesce_1 FROM loans WHERE
+loans.book_id = %(book_id_1)s::INTEGER AND loans.returned_at IS NULL) AS anon_1
+
+SELECT book_genres.book_id AS book_genres_book_id, book_genres.genre_id AS book_genres_genre_id,
+book_genres.is_primary AS book_genres_is_primary FROM book_genres WHERE %(param_1)s::INTEGER =
+book_genres.book_id
+
+SELECT (SELECT coalesce(sum(loans.copies), %(coalesce_2)s::INTEGER) AS coalesce_1 FROM loans WHERE
+loans.book_id = %(book_id_1)s::INTEGER AND loans.returned_at IS NULL) AS anon_1
+
+SELECT book_genres.book_id AS book_genres_book_id, book_genres.genre_id AS book_genres_genre_id,
+book_genres.is_primary AS book_genres_is_primary FROM book_genres WHERE %(param_1)s::INTEGER =
+book_genres.book_id
+
+SELECT (SELECT coalesce(sum(loans.copies), %(coalesce_2)s::INTEGER) AS coalesce_1 FROM loans WHERE
+loans.book_id = %(book_id_1)s::INTEGER AND loans.returned_at IS NULL) AS anon_1
+
+SELECT book_genres.book_id AS book_genres_book_id, book_genres.genre_id AS book_genres_genre_id,
+book_genres.is_primary AS book_genres_is_primary FROM book_genres WHERE %(param_1)s::INTEGER =
+book_genres.book_id
+
+SELECT (SELECT coalesce(sum(loans.copies), %(coalesce_2)s::INTEGER) AS coalesce_1 FROM loans WHERE
+loans.book_id = %(book_id_1)s::INTEGER AND loans.returned_at IS NULL) AS anon_1
+
+SELECT book_genres.book_id AS book_genres_book_id, book_genres.genre_id AS book_genres_genre_id,
+book_genres.is_primary AS book_genres_is_primary FROM book_genres WHERE %(param_1)s::INTEGER =
+book_genres.book_id
+
+SELECT (SELECT coalesce(sum(loans.copies), %(coalesce_2)s::INTEGER) AS coalesce_1 FROM loans WHERE
+loans.book_id = %(book_id_1)s::INTEGER AND loans.returned_at IS NULL) AS anon_1
+
+SELECT book_genres.book_id AS book_genres_book_id, book_genres.genre_id AS book_genres_genre_id,
+book_genres.is_primary AS book_genres_is_primary FROM book_genres WHERE %(param_1)s::INTEGER =
+book_genres.book_id
+
+SELECT (SELECT coalesce(sum(loans.copies), %(coalesce_2)s::INTEGER) AS coalesce_1 FROM loans WHERE
+loans.book_id = %(book_id_1)s::INTEGER AND loans.returned_at IS NULL) AS anon_1
+
+SELECT book_genres.book_id AS book_genres_book_id, book_genres.genre_id AS book_genres_genre_id,
+book_genres.is_primary AS book_genres_is_primary FROM book_genres WHERE %(param_1)s::INTEGER =
+book_genres.book_id
+
+SELECT (SELECT coalesce(sum(loans.copies), %(coalesce_2)s::INTEGER) AS coalesce_1 FROM loans WHERE
+loans.book_id = %(book_id_1)s::INTEGER AND loans.returned_at IS NULL) AS anon_1
+
+SELECT book_genres.book_id AS book_genres_book_id, book_genres.genre_id AS book_genres_genre_id,
+book_genres.is_primary AS book_genres_is_primary FROM book_genres WHERE %(param_1)s::INTEGER =
+book_genres.book_id
+
+SELECT (SELECT coalesce(sum(loans.copies), %(coalesce_2)s::INTEGER) AS coalesce_1 FROM loans WHERE
+loans.book_id = %(book_id_1)s::INTEGER AND loans.returned_at IS NULL) AS anon_1
+
+SELECT book_genres.book_id AS book_genres_book_id, book_genres.genre_id AS book_genres_genre_id,
+book_genres.is_primary AS book_genres_is_primary FROM book_genres WHERE %(param_1)s::INTEGER =
+book_genres.book_id
+
+SELECT genres.id AS genres_id, genres.code AS genres_code, genres.name AS genres_name FROM genres WHERE
+genres.id = %(pk_1)s::INTEGER
+
+SELECT (SELECT coalesce(sum(loans.copies), %(coalesce_2)s::INTEGER) AS coalesce_1 FROM loans WHERE
+loans.book_id = %(book_id_1)s::INTEGER AND loans.returned_at IS NULL) AS anon_1
+
+SELECT book_genres.book_id AS book_genres_book_id, book_genres.genre_id AS book_genres_genre_id,
+book_genres.is_primary AS book_genres_is_primary FROM book_genres WHERE %(param_1)s::INTEGER =
+book_genres.book_id
+
+SELECT (SELECT coalesce(sum(loans.copies), %(coalesce_2)s::INTEGER) AS coalesce_1 FROM loans WHERE
+loans.book_id = %(book_id_1)s::INTEGER AND loans.returned_at IS NULL) AS anon_1
+
+SELECT book_genres.book_id AS book_genres_book_id, book_genres.genre_id AS book_genres_genre_id,
+book_genres.is_primary AS book_genres_is_primary FROM book_genres WHERE %(param_1)s::INTEGER =
+book_genres.book_id
+
+SELECT (SELECT coalesce(sum(loans.copies), %(coalesce_2)s::INTEGER) AS coalesce_1 FROM loans WHERE
+loans.book_id = %(book_id_1)s::INTEGER AND loans.returned_at IS NULL) AS anon_1
+
+SELECT book_genres.book_id AS book_genres_book_id, book_genres.genre_id AS book_genres_genre_id,
+book_genres.is_primary AS book_genres_is_primary FROM book_genres WHERE %(param_1)s::INTEGER =
+book_genres.book_id
+
+SELECT (SELECT coalesce(sum(loans.copies), %(coalesce_2)s::INTEGER) AS coalesce_1 FROM loans WHERE
+loans.book_id = %(book_id_1)s::INTEGER AND loans.returned_at IS NULL) AS anon_1
+
+SELECT book_genres.book_id AS book_genres_book_id, book_genres.genre_id AS book_genres_genre_id,
+book_genres.is_primary AS book_genres_is_primary FROM book_genres WHERE %(param_1)s::INTEGER =
+book_genres.book_id
+
+SELECT (SELECT coalesce(sum(loans.copies), %(coalesce_2)s::INTEGER) AS coalesce_1 FROM loans WHERE
+loans.book_id = %(book_id_1)s::INTEGER AND loans.returned_at IS NULL) AS anon_1
+
+SELECT book_genres.book_id AS book_genres_book_id, book_genres.genre_id AS book_genres_genre_id,
+book_genres.is_primary AS book_genres_is_primary FROM book_genres WHERE %(param_1)s::INTEGER =
+book_genres.book_id
+
+SELECT (SELECT coalesce(sum(loans.copies), %(coalesce_2)s::INTEGER) AS coalesce_1 FROM loans WHERE
+loans.book_id = %(book_id_1)s::INTEGER AND loans.returned_at IS NULL) AS anon_1

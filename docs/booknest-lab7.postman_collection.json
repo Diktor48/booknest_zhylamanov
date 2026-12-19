@@ -1,0 +1,958 @@
+{
+  "info": {
+    "name": "BookNest — Lab 7",
+    "description": "Run in order against a fresh BookNest process. The run records IDs and deletes its records.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "seed_author_id",
+      "value": "1"
+    },
+    {
+      "key": "seed_book_id",
+      "value": "1"
+    },
+    {
+      "key": "author_id",
+      "value": ""
+    },
+    {
+      "key": "book_id",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "System",
+      "item": [
+        {
+          "name": "Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/health"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "  pm.test(\"Service is healthy\", () => pm.expect(pm.response.json()).to.eql({status: \"ok\"}));",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "OpenAPI",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/openapi.json"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "  pm.test(\"BookNest operations are documented\", () => pm.expect(pm.response.json().paths).to.have.property(\"/api/v1/books\"));",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Books",
+      "item": [
+        {
+          "name": "List books",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/books?size=2"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "  const data = pm.response.json();",
+                  "  pm.test(\"The page is limited and total includes all books\", () => { pm.expect(data.items).to.have.lengthOf(2); pm.expect(data.total).to.be.greaterThan(2); });",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get a seeded book",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/books/{{seed_book_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create with a formatted ISBN",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/books",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"The Awakening\",\n  \"author_id\": \"{{seed_author_id}}\",\n  \"genre\": \"classic\",\n  \"isbn\": \"978-0-14-243723-0\",\n  \"year\": 1899\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "  const data = pm.response.json();",
+                  "  pm.collectionVariables.set(\"book_id\", data.id);",
+                  "  pm.collectionVariables.set(\"created_book\", JSON.stringify(data));",
+                  "  pm.test(\"Canonical ISBN and public fields\", () => { pm.expect(data.isbn).to.eql(\"9780142437230\"); pm.expect(data).to.have.all.keys(\"id\", \"title\", \"author_id\", \"isbn\", \"genre\", \"available\", \"description\", \"year\", \"rating\"); });",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject duplicate ISBN",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/books",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"The Awakening\",\n  \"author_id\": 1,\n  \"genre\": \"classic\",\n  \"isbn\": \"0142437239\",\n  \"year\": 1899\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject invalid checksum",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/books",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"The Awakening\",\n  \"author_id\": 1,\n  \"genre\": \"classic\",\n  \"isbn\": \"9780142437231\",\n  \"year\": 1899\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test(\"HTTP 422\", () => pm.response.to.have.status(422));",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject unknown author",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/books",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"The Awakening\",\n  \"author_id\": 999,\n  \"genre\": \"classic\",\n  \"isbn\": \"978-0-14-243723-0\",\n  \"year\": 1899\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test(\"HTTP 422\", () => pm.response.to.have.status(422));",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Patch just availability",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/books/{{book_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"available\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "  const expected = JSON.parse(pm.collectionVariables.get(\"created_book\"));",
+                  "  expected.available = false;",
+                  "  pm.test(\"Other fields are preserved\", () => pm.expect(pm.response.json()).to.eql(expected));",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject conflicting ISBN in PATCH",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/books/{{book_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isbn\": \"9780553293357\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject null title in PATCH",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/books/{{book_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test(\"HTTP 422\", () => pm.response.to.have.status(422));",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete book",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{base_url}}/api/v1/books/{{book_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));",
+                  "  pm.test(\"Body is empty\", () => pm.expect(pm.response.text()).to.eql(\"\"));",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Deleted book is missing",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/books/{{book_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject PATCH of missing book",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/books/{{book_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"available\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject DELETE of missing book",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{base_url}}/api/v1/books/{{book_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Authors",
+      "item": [
+        {
+          "name": "Search and sort authors",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/authors?q=asimov&sort=name&size=1"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "  pm.test(\"Search matches the seeded author\", () => { const data = pm.response.json(); pm.expect(data.total).to.eql(1); pm.expect(data.items[0].name).to.eql(\"Isaac Asimov\"); });",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get a seeded author",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/authors/{{seed_author_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create author",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/authors",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"  Kate   Chopin \"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "  const data = pm.response.json();",
+                  "  pm.collectionVariables.set(\"author_id\", data.id);",
+                  "  pm.test(\"Author name is normalized\", () => pm.expect(data.name).to.eql(\"Kate Chopin\"));",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Patch biography",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/authors/{{author_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bio\": \"American writer\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "  pm.test(\"Name is preserved\", () => pm.expect(pm.response.json().name).to.eql(\"Kate Chopin\"));",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Clear biography",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/authors/{{author_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bio\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "  pm.test(\"Biography is cleared\", () => pm.expect(pm.response.json().bio).to.eql(null));",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get paginated books of an author",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/authors/{{seed_author_id}}/books?size=1"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "  const data = pm.response.json();",
+                  "  pm.test(\"Books belong to the author\", () => { pm.expect(data.total).to.eql(2); pm.expect(data.items).to.have.lengthOf(1); pm.expect(data.items[0].author_id).to.eql(1); });",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject deletion of a linked author",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{base_url}}/api/v1/authors/{{seed_author_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject whitespace-only name",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/authors",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"   \"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test(\"HTTP 422\", () => pm.response.to.have.status(422));",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete unlinked author",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{base_url}}/api/v1/authors/{{author_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));",
+                  "  pm.test(\"Body is empty\", () => pm.expect(pm.response.text()).to.eql(\"\"));",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Deleted author is missing",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/authors/{{author_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject bibliography of missing author",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/authors/{{author_id}}/books"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Filtering and pagination",
+      "item": [
+        {
+          "name": "Search available science fiction",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/books?q=foundation&genre=scifi&available_only=true"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "  pm.test(\"Only the available match is returned\", () => { const data = pm.response.json(); pm.expect(data.total).to.eql(1); pm.expect(data.items[0].title).to.eql(\"Foundation\"); });",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "First sorted page",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/books?genre=scifi&sort=title&page=1&size=1"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "  pm.test(\"First title and total\", () => { const data = pm.response.json(); pm.expect(data.total).to.eql(2); pm.expect(data.items[0].title).to.eql(\"Foundation\"); });",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Second sorted page",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/books?genre=scifi&sort=title&page=2&size=1"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "  pm.test(\"Second title and unchanged total\", () => { const data = pm.response.json(); pm.expect(data.total).to.eql(2); pm.expect(data.items[0].title).to.eql(\"Second Foundation\"); });",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Empty search result",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/books?q=unfindable"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "  pm.test(\"Empty result retains pagination metadata\", () => pm.expect(pm.response.json()).to.eql({items: [], total: 0, page: 1, size: 20}));",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject invalid page",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/books?page=0"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test(\"HTTP 422\", () => pm.response.to.have.status(422));",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject invalid size",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/books?size=101"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test(\"HTTP 422\", () => pm.response.to.have.status(422));",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject invalid sort",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/books?sort=invalid"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test(\"HTTP 422\", () => pm.response.to.have.status(422));",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject invalid availability query",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/books?available_only=maybe"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test(\"HTTP 422\", () => pm.response.to.have.status(422));",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

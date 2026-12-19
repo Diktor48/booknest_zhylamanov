@@ -1,0 +1,14 @@
+node_modules/
+dist/
+*.local
+.venv/
+__pycache__/
+*.py[cod]
+.ruff_cache/
+.pytest_cache/
+*.tmp
+.env
+
+*.dump
+.env.*
+!.env.example

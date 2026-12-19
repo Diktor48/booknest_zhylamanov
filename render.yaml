@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: booknest-zhylamanov
+    runtime: docker
+    plan: free
+    region: frankfurt
+    branch: lab-12/deploy
+    dockerfilePath: ./deploy/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeployTrigger: off
+    envVars:
+      - key: NEON_DIRECT_URL
+        sync: false
+      - key: API_PASSWORD
+        sync: false
+      - key: SECRET_KEY
+        generateValue: true
+      - key: MEMBER_PASSWORD
+        sync: false
+      - key: LIBRARIAN_PASSWORD
+        sync: false

@@ -1,0 +1,62 @@
+Table authors {
+  id integer [pk, increment]
+  name varchar(160) [not null]
+  bio varchar(2000)
+}
+
+Table books {
+  id integer [pk, increment]
+  author_id integer [not null]
+  title varchar(160) [not null]
+  isbn varchar(13) [unique, not null]
+  year smallint
+  rating numeric
+  description varchar(2000)
+  total_copies integer [not null]
+  enabled boolean [not null]
+}
+
+Table book_genres {
+  book_id integer [not null]
+  genre_id integer [not null]
+  is_primary boolean [not null]
+  indexes {
+    (book_id, genre_id) [pk]
+  }
+}
+
+Table genres {
+  id integer [pk, increment]
+  code varchar(10) [unique, not null]
+  name text [unique, not null]
+}
+
+Table loans {
+  id uuid [pk]
+  user_id integer [not null]
+  book_id integer [not null]
+  issued_at date [not null]
+  due_date date [not null]
+  returned_at date
+  copies smallint [not null]
+  note varchar(300)
+}
+
+Table users {
+  id integer [pk, increment]
+  email text [unique, not null]
+  role text [not null]
+}
+
+Table profiles {
+  user_id integer [pk]
+  reader_name varchar(80) [not null]
+  phone varchar(16)
+}
+
+Ref: authors.id < books.author_id [delete: restrict]
+Ref: books.id < book_genres.book_id [delete: cascade]
+Ref: genres.id < book_genres.genre_id [delete: restrict]
+Ref: users.id - profiles.user_id [delete: cascade]
+Ref: users.id < loans.user_id [delete: restrict]
+Ref: books.id < loans.book_id [delete: restrict]

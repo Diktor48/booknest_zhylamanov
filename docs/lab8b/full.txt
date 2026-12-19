@@ -1,0 +1,41 @@
+uvicorn pid 7700
+GET /health 200
+POST authors 201 {"name":"Restart Test","bio":null,"id":6}
+POST books 201 {"title":"Persistent Book","author_id":6,"genre":"classic","isbn":"9780142437230","available":true
+stopped 7700
+uvicorn pid 1956
+GET /health 200
+GET books/31 200 {"title":"Persistent Book","author_id":6,"genre":"classic","isbn":"9780142437230","available":true
+GET authors/6 200 {"name":"Restart Test","bio":null,"id":6}
+GET authors 200 {"items":[{"name":"H. G. Wells","bio":"English novelist and historian.","id":1},{"name":"Charles D
+GET books 200 {"items":[{"title":"The Time Machine","author_id":1,"genre":"scifi","isbn":"9780000081018","availa
+GET authors/6/books 200 {"items":[{"title":"Persistent Book","author_id":6,"genre":"classic","isbn":"9780142437230","avail
+PATCH authors/6 200 {"name":"Restart Test","bio":"Test","id":6}
+PATCH books/31 200 {"title":"Persistent Book","author_id":6,"genre":"cs","isbn":"9780142437230","available":false,"ye
+POST books 409 {"detail":"A book with this ISBN already exists"}
+PATCH books/31 422 {"detail":[{"loc":["body","author_id"],"msg":"Author does not exist","type":"value_error"}]}
+DELETE authors/6 409 {"detail":"Author still has books in the catalog"}
+DELETE books/31 204
+DELETE authors/6 204
+GET authors/6 404 {"detail":"Author not found"}
+GET books/31 404 {"detail":"Book not found"}
+GET books?size=101 422 {"detail":[{"type":"less_than_equal","loc":["query","size"],"msg":"Input should be less than or eq
+POST books 422 {"detail":[{"type":"string_too_short","loc":["body","title"],"msg":"String should have at least 1
+DELETE books/1 409 {"detail":"Book has loan history"}
+stopped 1956
+uvicorn pid 8128
+GET /health 200
+POST loans 404 {"detail":"Book not found"}
+POST loans 404 {"detail":"User not found"}
+POST loans 422 {"detail":[{"type":"less_than_equal","loc":["body","copies"],"msg":"Input should be less than or e
+POST loans 422 {"detail":[{"type":"greater_than_equal","loc":["body","copies"],"msg":"Input should be greater tha
+POST loans 409 {"detail":"Not enough available copies"}
+POST loans 422 {"detail":[{"type":"value_error","loc":["body"],"msg":"Value error, Issue date cannot be in the fu
+POST loans 409 {"detail":"Not enough available copies"}
+Database booknest_8b_test
+Concurrent requests waiting on FOR UPDATE: 2
+POST /api/v1/loans 201 {"user_id":1,"book_id":6,"issued_at":"2026-12-19","due_date":"2027-01-02","copies":1,"note":null,"id":"f562f1f7-364b-4386-95f0-e610c7f6997e","returned_at":null}
+POST /api/v1/loans 409 {"detail":"Not enough available copies"}
+Active loans, copies: (1, 1)
+GET books/6 200 {"title":"The Outline of History","author_id":1,"genre":"history","isbn":"9780000081063","availabl
+stopped 8128

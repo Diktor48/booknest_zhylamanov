@@ -18,3 +18,9 @@ def error_response(message: str) -> dict[str, object]:
         "description": message,
         "content": {"application/json": {"example": {"detail": message}}},
     }
+
+
+PROTECTED = {
+    401: error_response("Authentication required"),
+    403: error_response("Insufficient permissions"),
+}

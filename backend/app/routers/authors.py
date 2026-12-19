@@ -3,7 +3,7 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, Depends, Path, Query, Response
 
 from app.core.pagination import PageParams
-from app.core.responses import Page, error_response
+from app.core.responses import PROTECTED, Page, error_response
 from app.database import DB
 from app.dependencies import librarian
 from app.models import Author
@@ -43,6 +43,7 @@ def get_author(db: DB, id: AuthorId) -> AuthorRead:
 @router.post(
     "",
     dependencies=[Depends(librarian)],
+    responses=PROTECTED,
     response_model=AuthorRead,
     status_code=201,
     summary="Create an author",
@@ -57,7 +58,7 @@ def create_author(db: DB, data: AuthorCreate) -> AuthorRead:
     dependencies=[Depends(librarian)],
     response_model=AuthorRead,
     status_code=200,
-    responses={404: error_response(AUTHOR_NOT_FOUND)},
+    responses={**PROTECTED, 404: error_response(AUTHOR_NOT_FOUND)},
     summary="Update an author",
 )
 def update_author(db: DB, id: AuthorId, data: AuthorUpdate) -> AuthorRead:
@@ -70,7 +71,11 @@ def update_author(db: DB, id: AuthorId, data: AuthorUpdate) -> AuthorRead:
     dependencies=[Depends(librarian)],
     status_code=204,
     response_class=Response,
-    responses={404: error_response(AUTHOR_NOT_FOUND), 409: error_response(AUTHOR_LINKED)},
+    responses={
+        **PROTECTED,
+        404: error_response(AUTHOR_NOT_FOUND),
+        409: error_response(AUTHOR_LINKED),
+    },
     summary="Delete an author",
 )
 def delete_author(db: DB, id: AuthorId) -> None:

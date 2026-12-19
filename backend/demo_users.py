@@ -1,6 +1,8 @@
 """Set credentials only for the two pre-existing lab fixtures."""
 
-from getpass import getpass
+import argparse
+import warnings
+from getpass import GetPassWarning, getpass
 
 import psycopg
 
@@ -22,9 +24,13 @@ def provision(conn, passwords):
 
 
 if __name__ == "__main__":
+    warnings.simplefilter("error", GetPassWarning)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--test", action="store_true", help="Use booknest_9_test")
+    database = "booknest_9_test" if parser.parse_args().test else "booknest_9"
     with psycopg.connect(
         host="localhost",
-        dbname="booknest_9",
+        dbname=database,
         user="postgres",
         password=getpass("PostgreSQL postgres: "),
     ) as conn:

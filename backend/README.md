@@ -1,4 +1,81 @@
-# BookNest 8B · FastAPI и PostgreSQL 17
+# BookNest 9 · аутентификация и выдачи
+
+## Текущий запуск в Git Bash
+
+Из корня в первом терминале:
+
+```bash
+cd backend
+source .venv/Scripts/activate
+python -m pip install -r requirements.txt
+python demo_users.py
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --no-access-log
+```
+
+Запускайте demo_users.py только для задания или смены паролей. Скрытые приглашения запрашивают сначала пароль postgres, затем новые пароли member1@example.org (member) и member9@example.org (librarian). Если Git Bash не поддерживает скрытый ввод, откройте Windows PowerShell в backend и выполните `.\.venv\Scripts\python.exe .\demo_users.py`. Используйте разные пароли с буквами и цифрами длиной от 8 символов до 72 байт UTF-8. Скрипт меняет только эти две записи в выбранной базе и сохраняет bcrypt-хеши.
+
+Во втором терминале из корня:
+
+```bash
+VITE_API_URL=http://127.0.0.1:8000 npm run dev -- --host 127.0.0.1 --port 5173 --strictPort
+```
+
+Откройте http://127.0.0.1:5173/loans. После входа вы вернётесь на запрошенную страницу. Зарегистрироваться можно на /register. Вкладка хранит access только в памяти. Перезагрузка, выход и 401 требуют повторного входа. Refresh доступен через API, клиент его не сохраняет. Страница /loans работает с PostgreSQL и показывает до 100 книг для выдачи. Старые формы /books/new и редактирования относятся к учебному mock из 6B. Не вводите там реальные персональные данные. Каталог Open Library остаётся отдельным.
+
+## API
+
+Swagger UI доступен по http://127.0.0.1:8000/docs. В Authorize вводите email в username. Регистрация POST /auth/register принимает JSON email и password. POST /auth/token использует form-urlencoded, POST /auth/refresh принимает JSON refresh_token. GET /auth/me возвращает id, email и role. Access действует 15 минут, refresh 7 дней. Смена пароля сама по себе не отзывает выданные токены.
+
+GET и POST /api/v1/loans показывают выдачи и создают выдачу. GET /api/v1/loans/{loan_id} и POST /api/v1/loans/{loan_id}/return проверяют владельца. Для выдачи укажите book_id и due_date. Библиотекарь может дополнительно передать user_id. Правки каталога разрешены только библиотекарю.
+
+[Аудит](../docs/security-review.md) · [OpenAPI №9](../docs/lab9/openapi.json) · [Postman №9](../docs/lab9/booknest.postman_collection.json). Коллекция выполняется последовательно в Runner. Задайте librarianPassword в приватной локальной переменной и не экспортируйте её. Нужна свободная книга 6. Остаются новый читатель и возвращённая выдача.
+
+## Подготовка на чистой машине
+
+На текущей машине обе базы и backend/.env уже настроены. На новой установите Python 3.13, PostgreSQL 17 и Node.js. Из корня выполните npm ci, затем в backend создайте окружение через python -m venv .venv и установите зависимости как выше. В psql под postgres выполните только для отсутствующих объектов:
+
+```sql
+CREATE ROLE booknest9_api LOGIN;
+\password booknest9_api
+CREATE DATABASE booknest_9 TEMPLATE template0 ENCODING 'UTF8';
+CREATE DATABASE booknest_9_test TEMPLATE template0 ENCODING 'UTF8';
+```
+
+В backend создайте локальный .env по .env.example. Для нового файла следующая команда генерирует секрет без вывода на экран:
+
+```bash
+python -c "import pathlib,secrets; open('.env','x').write(pathlib.Path('.env.example').read_text().replace('SECRET_KEY=', 'SECRET_KEY='+secrets.token_urlsafe(48)))"
+```
+
+Добавьте URL-кодированный пароль роли перед @ через двоеточие в DATABASE_URL в локальном редакторе. SECRET_KEY обязателен. CORS_ORIGINS задаётся JSON-массивом явных адресов. Не добавляйте секреты в VITE_*.
+
+Из backend с активным окружением выполните для двух пустых баз. Наполнение происходит на 0002, пока действует старый набор ролей:
+
+```bash
+(
+  set -e
+  export PATH="/c/Program Files/PostgreSQL/17/bin:$PATH"
+  read -rsp 'postgres password: ' PGPASSWORD
+  echo
+  export PGPASSWORD PGCLIENTENCODING=UTF8
+  for db in booknest_9 booknest_9_test; do
+    export DATABASE_URL="postgresql+psycopg://postgres@localhost:5432/$db"
+    alembic upgrade 0002
+    psql -X -h localhost -U postgres -d "$db" -v ON_ERROR_STOP=1 -f ../db/seed.sql
+    alembic upgrade head
+    psql -X -h localhost -U postgres -d "$db" -v ON_ERROR_STOP=1 -f grants9.sql
+    alembic check
+  done
+)
+```
+
+Запустите python demo_users.py для основной базы. Для тестовой выполните python demo_users.py --test и затем python verify_security.py. Откат 0003 удаляет хеши и флаги активности, переводит member в reader. Прежние admin автоматически не восстанавливаются. Не применяйте миграции к базам прошлых работ.
+
+---
+
+## Архив · BookNest 8B · FastAPI и PostgreSQL 17
+
+Далее сохранена инструкция для ветки lab-8b/orm. Для №9 используйте команды выше.
 
 ## Запуск уже настроенного проекта
 

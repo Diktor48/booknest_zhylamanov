@@ -3,7 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Path, Query, Response
 
 from app.core.pagination import PageParams
-from app.core.responses import Page, error_response
+from app.core.responses import PROTECTED, Page, error_response
 from app.database import DB
 from app.dependencies import librarian
 from app.models import Book
@@ -51,7 +51,7 @@ def get_book(db: DB, id: BookId) -> BookRead:
     dependencies=[Depends(librarian)],
     response_model=BookRead,
     status_code=201,
-    responses={409: error_response(ISBN_CONFLICT)},
+    responses={**PROTECTED, 409: error_response(ISBN_CONFLICT)},
     summary="Create a book",
 )
 def create_book(db: DB, data: BookCreate) -> BookRead:
@@ -64,7 +64,11 @@ def create_book(db: DB, data: BookCreate) -> BookRead:
     dependencies=[Depends(librarian)],
     response_model=BookRead,
     status_code=200,
-    responses={404: error_response(BOOK_NOT_FOUND), 409: error_response(ISBN_CONFLICT)},
+    responses={
+        **PROTECTED,
+        404: error_response(BOOK_NOT_FOUND),
+        409: error_response(ISBN_CONFLICT),
+    },
     summary="Update a book",
 )
 def update_book(db: DB, id: BookId, data: BookUpdate) -> BookRead:
@@ -77,7 +81,11 @@ def update_book(db: DB, id: BookId, data: BookUpdate) -> BookRead:
     dependencies=[Depends(librarian)],
     status_code=204,
     response_class=Response,
-    responses={404: error_response(BOOK_NOT_FOUND), 409: error_response("Book has loan history")},
+    responses={
+        **PROTECTED,
+        404: error_response(BOOK_NOT_FOUND),
+        409: error_response("Book has loan history"),
+    },
     summary="Delete a book",
 )
 def delete_book(db: DB, id: BookId) -> None:
